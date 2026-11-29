@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { useBoats } from "@features/boats/hooks/useBoats";
 import { useCheckouts } from "@features/checkouts/hooks/useCheckouts";
+import CreateRepairDialog from "@features/repairs/components/CreateRepairDialog";
 import EditRepairDialog from "@features/repairs/components/EditRepairDialog";
 import { useRepairs } from "@features/repairs/hooks/useRepairs";
 import type { Repair } from "@features/repairs/api/repairs.api";
@@ -151,6 +152,12 @@ function Repairs() {
       description="Browse repair records and their linked information."
       listTitle="Repairs"
       listDescription="Select a repair to view its information."
+      listAction={
+        <CreateRepairDialog
+          boats={boats.data ?? []}
+          checkouts={checkouts.data ?? []}
+        />
+      }
       list={
         <DataTable
           columns={columns}

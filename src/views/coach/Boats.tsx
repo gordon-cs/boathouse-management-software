@@ -1,4 +1,5 @@
 import BoatStats from "@features/boats/components/BoatStats";
+import CreateBoatDialog from "@features/boats/components/CreateBoatDialog";
 import EditBoatDialog from "@features/boats/components/EditBoatDialog";
 import { useBoats } from "@features/boats/hooks/useBoats";
 import { useCheckouts } from "@features/checkouts/hooks/useCheckouts";
@@ -165,6 +166,7 @@ function Boats() {
       description="Select a boat to view its information, checkouts, and repairs."
       listTitle="Boats"
       listDescription="Select a boat to view its information."
+      listAction={<CreateBoatDialog />}
       list={
         <DataTable
           columns={columns}

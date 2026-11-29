@@ -15,6 +15,7 @@ type RecordBrowserLayoutProps = {
   listTitle: string;
   listDescription: string;
   list: ReactNode;
+  listAction?: ReactNode;
   children: ReactNode;
 };
 
@@ -24,6 +25,7 @@ function RecordBrowserLayout({
   listTitle,
   listDescription,
   list,
+  listAction,
   children,
 }: RecordBrowserLayoutProps) {
   return (
@@ -39,9 +41,12 @@ function RecordBrowserLayout({
 
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,2fr)]">
           <Card className="min-w-0">
-            <CardHeader>
-              <CardTitle>{listTitle}</CardTitle>
-              <CardDescription>{listDescription}</CardDescription>
+            <CardHeader className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
+              <div className="min-w-0 space-y-1">
+                <CardTitle>{listTitle}</CardTitle>
+                <CardDescription>{listDescription}</CardDescription>
+              </div>
+              {listAction && <div className="shrink-0">{listAction}</div>}
             </CardHeader>
             <CardContent className="min-w-0">{list}</CardContent>
           </Card>
