@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/context/useAuth";
-import type { Boat } from "@features/boats/api/boats.api";
+import type { AvailableBoat } from "@features/boats/api/boats.api";
 import { useAvailableBoats } from "@features/boats/hooks/useBoats";
 import type { Erg } from "@features/ergs/api/ergs.api";
 import { useErgs } from "@features/ergs/hooks/useErgs";
@@ -111,7 +111,7 @@ function fuzzySearchAssets(
     .map(({ asset }) => asset);
 }
 
-function BoatSpecs({ boat }: { boat: Boat }) {
+function BoatSpecs({ boat }: { boat: AvailableBoat }) {
   return (
     <dl className="grid grid-cols-3 gap-3 rounded-xl border bg-muted/30 p-4 text-sm">
       <div>
@@ -225,7 +225,7 @@ export default function RowerCheckoutFlow({
     assetType === "boat"
       ? (boats.data ?? [])
           .filter(
-            (boat): boat is Boat =>
+            (boat): boat is AvailableBoat & { boat_id: number; name: string } =>
               boat.boat_id !== null && boat.name !== null,
           )
           .map((boat) => ({

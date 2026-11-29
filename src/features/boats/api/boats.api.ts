@@ -2,6 +2,7 @@ import { supabase } from "@lib/supabaseClient";
 import type { Tables, TablesInsert, TablesUpdate } from "@db-types/supabase";
 
 export type Boat = Tables<"boat">;
+export type AvailableBoat = Tables<"available_boats">;
 
 export async function getBoats(): Promise<Boat[]> {
   const { data, error } = await supabase.from("boat").select();
@@ -13,8 +14,8 @@ export async function getBoats(): Promise<Boat[]> {
   return data;
 }
 
-export async function getAvailableBoats(): Promise<Boat[]> {
-  const { data, error } = await supabase.from("boat").select();
+export async function getAvailableBoats(): Promise<AvailableBoat[]> {
+  const { data, error } = await supabase.from("available_boats").select();
 
   if (error) {
     throw error;
