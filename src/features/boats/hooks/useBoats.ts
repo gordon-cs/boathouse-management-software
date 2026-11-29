@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createBoat,
+  getAvailableBoats,
   getBoats,
   retireBoat,
   updateBoat,
@@ -13,12 +14,24 @@ export function useBoats() {
   });
 }
 
+export function useAvailableBoats(enabled = true) {
+  return useQuery({
+    queryKey: ["available-boats"],
+    queryFn: getAvailableBoats,
+    enabled,
+  });
+}
+
 export function useCreateBoat() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: createBoat,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["boats"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
+      ]),
   });
 }
 
@@ -27,7 +40,11 @@ export function useUpdateBoat() {
 
   return useMutation({
     mutationFn: updateBoat,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["boats"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
+      ]),
   });
 }
 
@@ -36,6 +53,10 @@ export function useRetireBoat() {
 
   return useMutation({
     mutationFn: retireBoat,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["boats"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
+      ]),
   });
 }
