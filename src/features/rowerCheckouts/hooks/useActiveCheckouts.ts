@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { getActiveBoatCheckouts } from "../api/activeCheckouts.api";
 import { useActiveCheckoutsRealtime } from "./useActiveCheckoutsRealtime";
@@ -11,4 +10,3 @@ export function useActiveCheckouts() {
     queryFn: getActiveBoatCheckouts,
   });
 }
-

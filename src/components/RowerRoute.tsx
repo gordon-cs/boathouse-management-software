@@ -61,7 +61,7 @@ export default function RowerRoute() {
   if (!session) {
     return (
       <Navigate
-        to="/Login"
+        to="/login"
         replace
         state={{ from: location }}
       />

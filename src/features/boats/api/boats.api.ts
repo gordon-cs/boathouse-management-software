@@ -2,6 +2,7 @@ import { supabase } from "@lib/supabaseClient";
 import type { Tables, TablesInsert, TablesUpdate } from "@db-types/supabase";
 
 export type Boat = Tables<"boat">;
+export type AvailableBoat = Tables<"available_boats">;
 
 export async function getBoats(): Promise<Boat[]> {
   const { data, error } = await supabase.from("boat").select();
@@ -13,8 +14,8 @@ export async function getBoats(): Promise<Boat[]> {
   return data;
 }
 
-export async function getAvailableBoats(): Promise<Boat[]> {
-  const { data, error } = await supabase.from("boat").select();
+export async function getAvailableBoats(): Promise<AvailableBoat[]> {
+  const { data, error } = await supabase.from("available_boats").select();
 
   if (error) {
     throw error;
@@ -24,9 +25,34 @@ export async function getAvailableBoats(): Promise<Boat[]> {
 }
 
 export async function createBoat(boat: TablesInsert<"boat">): Promise<Boat> {
-  const { data, error } = await supabase.from("boat").insert(boat).select().single();
+  const { data: repairableObject, error: repairableObjectError } = await supabase
+    .from("repairable_object")
+    .insert({ type: "boat" })
+    .select("object_id")
+    .single();
+
+  if (repairableObjectError) {
+    throw repairableObjectError;
+  }
+
+  const { data, error } = await supabase
+    .from("boat")
+    .insert({ ...boat, boat_id: repairableObject.object_id })
+    .select()
+    .single();
 
   if (error) {
+    const { error: cleanupError } = await supabase
+      .from("repairable_object")
+      .delete()
+      .eq("object_id", repairableObject.object_id);
+
+    if (cleanupError) {
+      throw new Error(
+        `Could not create boat: ${error.message}. Could not clean up its repairable object: ${cleanupError.message}`,
+      );
+    }
+
     throw error;
   }
 

@@ -2,7 +2,6 @@ import { AuthProvider } from "@context/AuthContext";
 import Login from "@views/Login";
 import SignUp from "@views/SignUp";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
-import Dashboard from "@/views/coach/Dashboard";
 import ProtectedRoute from "@components/ProtectedRoute";
 import CoachRoute from "@components/CoachRoute";
 import RowerRoute from "@components/RowerRoute";
@@ -26,7 +25,6 @@ export default function App() {
           {/* Protected routes, add new views here */}
           <Route element={<ProtectedRoute />}>
             <Route element={<CoachRoute />}>
-              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/boats" element={<Boats />} />
               <Route path="/rowers" element={<Rowers />} />
               <Route path="/repairs/:repairId?" element={<Repairs />} />
@@ -34,7 +32,7 @@ export default function App() {
             </Route>
             <Route element={<RowerRoute />}>
               <Route path="/rower-checkouts" element={<RowerCheckouts />} />
-              <Route 
+              <Route
                 path="/rower-checkouts/new"
                 element={<RowerCheckoutNew />}
               />
@@ -47,7 +45,7 @@ export default function App() {
 
           <Route
             path="*"
-            element={<Navigate to="/dashboard" replace />}
+            element={<Navigate to="/repairs" replace />}
           />
         </Routes>
       </AuthProvider>
