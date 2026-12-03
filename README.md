@@ -16,6 +16,26 @@ npx shadcn@latest add <component>
 Generated components follow the aliases in `components.json`; the Tailwind
 theme and global styles are in `src/index.css`.
 
+## Local Supabase development
+
+Install Docker Desktop and the Supabase CLI, then start the local services:
+
+```sh
+npm run db:start
+```
+
+In another terminal, copy `.env.development.example` to
+`.env.development.local` and set `VITE_SUPABASE_PUBLISHABLE_KEY` to the local
+publishable key shown by `supabase status`. The local API is at
+<http://127.0.0.1:54330>; Supabase Studio is at
+<http://127.0.0.1:54333>. The development-specific env file
+overrides `.env.local`, so `npm run dev` uses local Supabase without changing
+the hosted project settings.
+
+Use `npm run db:reset` to recreate the local database from migrations and
+`supabase/seed.sql`; this deletes local database data. Use `npm run db:stop`
+when finished. The local database starts without sample records.
+
 [Problem Statement](https://docs.google.com/document/d/1xPRC_YmjQq9dh2R2LygagJhpdu-roNbhPdt--BVLfn4/edit?usp=sharing)
 
 [Design Document](https://docs.google.com/document/d/1TBnAEsTlM1u4e00dk1lqTMHM6mWBoMf3rtxF-puDJuU/edit?usp=sharing)
