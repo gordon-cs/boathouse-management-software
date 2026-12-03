@@ -1,10 +1,10 @@
-import DashboardNavbar from "@/components/ui/DashboardNavbar";
 import CheckoutCatalog from "@features/rowerCheckouts/components/CheckoutCatalog";
+import RowerCheckoutMenu from "@features/rowerCheckouts/components/RowerCheckoutMenu";
 
 export default function RowerCheckouts() {
   return (
     <main className="min-h-svh bg-muted/40 px-4 pb-8 text-left sm:px-6 lg:px-8">
-      <DashboardNavbar className="-mx-4 mb-8 sm:-mx-6 lg:-mx-8" />
+      <RowerCheckoutMenu />
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
         <header className="space-y-2">
           <p className="text-sm font-medium text-muted-foreground">
