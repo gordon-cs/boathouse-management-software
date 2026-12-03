@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Check, Clock3, Search } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,18 +21,14 @@ import {
   useAdditionalRowers,
   useCheckouts,
   useCreateCheckout,
+  useReturnCheckoutToRacks,
+  useUpdateAdditionalRower,
   useUpdateCheckout,
 } from "@features/checkouts/hooks/useCheckouts";
 import { formatCheckoutTime } from "@features/checkouts/checkoutTime";
 import { getUserDisplayName } from "@features/users/api/users.api";
 import { useUsers } from "@features/users/hooks/useUsers";
-
-type CheckoutCompletion = {
-  checkout: Checkout;
-  assetName: string;
-  timeIn: string;
-  report: string;
-};
+import { useActiveCheckoutsRealtime } from "../hooks/useActiveCheckoutsRealtime";
 
 type RowerCheckoutAsset = {
   id: number;
@@ -43,6 +40,8 @@ type RowerCheckoutAsset = {
 
 type RowerCheckoutFlowProps = {
   assetType: "boat" | "erg";
+  startCheckInOnLoad?: boolean;
+  onCheckout?: (checkout: { boatName: string; timeOut: string }) => void;
 };
 
 const MAX_VISIBLE_ASSETS = 5;
@@ -111,6 +110,28 @@ function fuzzySearchAssets(
     .map(({ asset }) => asset);
 }
 
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  if (error && typeof error === "object") {
+    const errorRecord = error as Record<string, unknown>;
+    const message =
+      typeof errorRecord.message === "string" ? errorRecord.message : null;
+    const code = typeof errorRecord.code === "string" ? errorRecord.code : null;
+    const details =
+      typeof errorRecord.details === "string" ? errorRecord.details : null;
+
+    if (message) {
+      const description = details ? `${message} (${details})` : message;
+      return code ? `[${code}] ${description}` : description;
+    }
+  }
+
+  return fallback;
+}
+
 function BoatSpecs({ boat }: { boat: Boat }) {
   return (
     <dl className="grid grid-cols-3 gap-3 rounded-xl border bg-muted/30 p-4 text-sm">
@@ -151,20 +172,12 @@ function ErgSpecs({ erg }: { erg: Erg }) {
   );
 }
 
-function formatDuration(start: string, end: string): string {
-  const elapsedMinutes = Math.max(
-    0,
-    Math.floor((new Date(end).getTime() - new Date(start).getTime()) / 60_000),
-  );
-  const hours = Math.floor(elapsedMinutes / 60);
-  const minutes = elapsedMinutes % 60;
-
-  return hours ? `${hours}h ${minutes}m` : `${minutes}m`;
-}
-
 export default function RowerCheckoutFlow({
   assetType,
+  startCheckInOnLoad = false,
+  onCheckout,
 }: RowerCheckoutFlowProps) {
+  const navigate = useNavigate();
   const { session, loading: authIsLoading } = useAuth();
   const boats = useAvailableBoats(assetType === "boat");
   const allBoats = useBoats(assetType === "boat");
@@ -173,13 +186,19 @@ export default function RowerCheckoutFlow({
   const checkouts = useCheckouts();
   const additionalRowers = useAdditionalRowers();
   const createCheckout = useCreateCheckout();
+  const returnCheckoutToRacks = useReturnCheckoutToRacks();
+  const updateAdditionalRower = useUpdateAdditionalRower();
   const updateCheckout = useUpdateCheckout();
   const [search, setSearch] = useState("");
   const [selectedAssetId, setSelectedAssetId] = useState<number | null>(null);
   const [checkingInId, setCheckingInId] = useState<number | null>(null);
   const [returnReport, setReturnReport] = useState("");
+  const [isBoatBackOnRacks, setIsBoatBackOnRacks] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [completion, setCompletion] = useState<CheckoutCompletion | null>(null);
+  const [hasDismissedInitialCheckIn, setHasDismissedInitialCheckIn] =
+    useState(false);
+
+  useActiveCheckoutsRealtime();
 
   const isPending =
     authIsLoading ||
@@ -247,16 +266,18 @@ export default function RowerCheckoutFlow({
     : session.user.email ?? "Rower";
   const additionalCheckoutIds = new Set(
     (additionalRowers.data ?? [])
-      .filter((rower) => rower.additional_rower_id === userId)
+      .filter(
+        (rower) =>
+          rower.additional_rower_id === userId && rower.time_in === null,
+      )
       .map((rower) => rower.check_out_id),
   );
   const assetIds = new Set(assetById.keys());
   const activeCheckouts = (checkouts.data ?? [])
     .filter(
       (checkout) =>
-        checkout.time_in === null &&
         assetIds.has(checkout.object_id) &&
-        (checkout.user_id === userId ||
+        ((checkout.user_id === userId && checkout.owner_time_in == null) ||
           additionalCheckoutIds.has(checkout.check_out_id)),
     )
     .sort((first, second) => second.time_out.localeCompare(first.time_out));
@@ -282,7 +303,10 @@ export default function RowerCheckoutFlow({
     (asset) => asset.id === selectedAssetId,
   );
   const isCreatingCheckout = createCheckout.isPending;
-  const isUpdatingCheckout = updateCheckout.isPending;
+  const isUpdatingCheckout =
+    returnCheckoutToRacks.isPending ||
+    updateCheckout.isPending ||
+    updateAdditionalRower.isPending;
 
   async function handleCheckOut() {
     if (!selectedAsset) {
@@ -290,15 +314,18 @@ export default function RowerCheckoutFlow({
     }
 
     setActionError(null);
-    setCompletion(null);
 
     try {
-      await createCheckout.mutateAsync({
+      const checkout = await createCheckout.mutateAsync({
         object_id: selectedAsset.id,
         user_id: userId,
         time_out: new Date().toISOString(),
         time_in: null,
         notes: "",
+      });
+      onCheckout?.({
+        boatName: selectedAsset.name,
+        timeOut: checkout.time_out,
       });
       setSelectedAssetId(null);
       setSearch("");
@@ -314,35 +341,65 @@ export default function RowerCheckoutFlow({
   async function handleCheckIn(checkout: Checkout) {
     const timeIn = new Date().toISOString();
     const report = returnReport.trim();
-    const notes = report
-      ? [checkout.notes.trim(), `Return report: ${report}`]
-          .filter(Boolean)
-          .join("\n")
-      : checkout.notes;
+    const hasOtherUnreturnedParticipants =
+      (checkout.user_id !== userId && checkout.owner_time_in === null) ||
+      (additionalRowers.data ?? []).some(
+        (rower) =>
+          rower.check_out_id === checkout.check_out_id &&
+          rower.additional_rower_id !== userId &&
+          rower.time_in === null,
+      );
 
     setActionError(null);
 
+    if (
+      assetType === "boat" &&
+      checkout.time_in === null &&
+      !isBoatBackOnRacks &&
+      !hasOtherUnreturnedParticipants
+    ) {
+      setActionError(
+        "You are the last rower to check in. Toggle that the boat is physically back on the racks before completing check-in.",
+      );
+      return;
+    }
+
     try {
-      await updateCheckout.mutateAsync({
-        checkOutId: checkout.check_out_id,
-        updates: { time_in: timeIn, notes },
-      });
-      setCompletion({
-        checkout,
-        assetName:
-          assetById.get(checkout.object_id)?.name ??
-          `${assetTitle} #${checkout.object_id}`,
-        timeIn,
-        report,
-      });
+      if (
+        assetType === "boat" &&
+        isBoatBackOnRacks &&
+        checkout.time_in === null
+      ) {
+        await returnCheckoutToRacks.mutateAsync({
+          checkOutId: checkout.check_out_id,
+          timeIn,
+        });
+      }
+
+      if (checkout.user_id === userId) {
+        await updateCheckout.mutateAsync({
+          checkOutId: checkout.check_out_id,
+          updates: {
+            owner_time_in: timeIn,
+            owner_return_report: report,
+          },
+        });
+      } else {
+        await updateAdditionalRower.mutateAsync({
+          checkOutId: checkout.check_out_id,
+          additionalRowerId: userId,
+          updates: {
+            time_in: timeIn,
+            return_report: report,
+          },
+        });
+      }
       setCheckingInId(null);
       setReturnReport("");
+      setIsBoatBackOnRacks(false);
+      navigate("/rower-checkouts", { replace: true });
     } catch (error) {
-      setActionError(
-        error instanceof Error
-          ? error.message
-          : `Could not check in the ${assetLabel}.`,
-      );
+      setActionError(getErrorMessage(error, `Could not check in the ${assetLabel}.`));
     }
   }
 
@@ -361,57 +418,15 @@ export default function RowerCheckoutFlow({
         </p>
       </header>
 
-      {completion && (
-        <Card className="border-emerald-600/30 bg-emerald-600/5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
-              <Check aria-hidden="true" className="size-5" />
-              {assetTitle} checked in
-            </CardTitle>
-            <CardDescription>{completion.assetName}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <dl className="grid gap-3 text-sm sm:grid-cols-3">
-              <div>
-                <dt className="text-muted-foreground">Checked out</dt>
-                <dd className="font-medium">
-                  {formatCheckoutTime(completion.checkout.time_out)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Checked in</dt>
-                <dd className="font-medium">
-                  {formatCheckoutTime(completion.timeIn)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Duration</dt>
-                <dd className="font-medium">
-                  {formatDuration(
-                    completion.checkout.time_out,
-                    completion.timeIn,
-                  )}
-                </dd>
-              </div>
-            </dl>
-            {completion.report && (
-              <p className="rounded-lg border bg-background p-3 text-sm">
-                <span className="font-medium">Return report:</span>{" "}
-                {completion.report}
-              </p>
-            )}
-            <Button onClick={() => setCompletion(null)} variant="outline">
-              Find another {assetLabel}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
       {activeCheckouts.length > 0 ? (
         <section aria-label="Your active checkouts" className="space-y-4">
           {activeCheckouts.map((checkout) => {
             const asset = assetById.get(checkout.object_id);
-            const isCheckingIn = checkingInId === checkout.check_out_id;
+            const isCheckingIn =
+              checkingInId === checkout.check_out_id ||
+              (startCheckInOnLoad &&
+                !hasDismissedInitialCheckIn &&
+                checkout.check_out_id === activeCheckouts[0].check_out_id);
 
             return (
               <Card className="overflow-hidden" key={checkout.check_out_id}>
@@ -457,6 +472,52 @@ export default function RowerCheckoutFlow({
                           value={returnReport}
                         />
                       </label>
+                      {assetType === "boat" && checkout.time_in === null && (
+                        <div className="space-y-2 rounded-lg border p-4">
+                          <p className="text-sm font-medium">
+                            Is the boat physically back on the racks in the
+                            boathouse, or is it still being rowed?
+                          </p>
+                          <button
+                            aria-pressed={isBoatBackOnRacks}
+                            className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-md border px-3 text-left text-sm font-medium transition-colors ${
+                              isBoatBackOnRacks
+                                ? "border-primary bg-primary/10 text-primary"
+                                : "bg-background hover:bg-accent"
+                            }`}
+                            onClick={() =>
+                              setIsBoatBackOnRacks((isBack) => !isBack)
+                            }
+                            type="button"
+                          >
+                            <span>
+                              {isBoatBackOnRacks
+                                ? "Physically back on the racks"
+                                : "Still being rowed"}
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className={`relative h-6 w-11 rounded-full transition-colors ${
+                                isBoatBackOnRacks
+                                  ? "bg-primary"
+                                  : "bg-muted-foreground/40"
+                              }`}
+                            >
+                              <span
+                                className={`absolute top-0.5 size-5 rounded-full bg-background shadow transition-transform ${
+                                  isBoatBackOnRacks
+                                    ? "translate-x-5"
+                                    : "translate-x-0.5"
+                                }`}
+                              />
+                            </span>
+                          </button>
+                          <p className="text-xs text-muted-foreground">
+                            The boat is officially checked in when someone
+                            confirms it is back on the racks.
+                          </p>
+                        </div>
+                      )}
                       {actionError && (
                         <p className="text-sm text-destructive" role="alert">
                           {actionError}
@@ -467,7 +528,9 @@ export default function RowerCheckoutFlow({
                           disabled={isUpdatingCheckout}
                           onClick={() => {
                             setCheckingInId(null);
+                            setHasDismissedInitialCheckIn(true);
                             setReturnReport("");
+                            setIsBoatBackOnRacks(false);
                             setActionError(null);
                           }}
                           type="button"
@@ -498,6 +561,7 @@ export default function RowerCheckoutFlow({
                         disabled={isUpdatingCheckout}
                         onClick={() => {
                           setCheckingInId(checkout.check_out_id);
+                          setIsBoatBackOnRacks(false);
                           setActionError(null);
                         }}
                       >

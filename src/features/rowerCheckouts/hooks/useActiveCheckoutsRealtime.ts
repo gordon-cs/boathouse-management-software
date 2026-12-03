@@ -19,6 +19,9 @@ export function useActiveCheckoutsRealtime() {
         },
         () => {
           queryClient.invalidateQueries({
+            queryKey: ["check_out"],
+          });
+          queryClient.invalidateQueries({
             queryKey: ["active-boat-checkouts"],
           });
           queryClient.invalidateQueries({
@@ -32,9 +35,26 @@ export function useActiveCheckoutsRealtime() {
         {
           event: "*",
           schema: "public",
+          table: "boat",
+        },
+        () => {
+          queryClient.invalidateQueries({
+            queryKey: ["active-boat-checkouts"],
+          });
+        }
+      )
+
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
           table: "additional_rower",
         },
         () => {
+          queryClient.invalidateQueries({
+            queryKey: ["additional_rower"],
+          });
           queryClient.invalidateQueries({
             queryKey: ["active-boat-checkouts"],
           });

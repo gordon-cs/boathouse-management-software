@@ -18,14 +18,23 @@ export type Database = {
         Row: {
           additional_rower_id: string
           check_out_id: number
+          joined_at: string
+          return_report: string
+          time_in: string | null
         }
         Insert: {
           additional_rower_id?: string
           check_out_id?: number
+          joined_at?: string
+          return_report?: string
+          time_in?: string | null
         }
         Update: {
           additional_rower_id?: string
           check_out_id?: number
+          joined_at?: string
+          return_report?: string
+          time_in?: string | null
         }
         Relationships: [
           {
@@ -99,6 +108,8 @@ export type Database = {
           check_out_id: number
           notes: string
           object_id: number
+          owner_return_report: string
+          owner_time_in: string | null
           time_in: string | null
           time_out: string
           user_id: string
@@ -107,6 +118,8 @@ export type Database = {
           check_out_id?: number
           notes?: string
           object_id: number
+          owner_return_report?: string
+          owner_time_in?: string | null
           time_in?: string | null
           time_out?: string
           user_id: string
@@ -115,6 +128,8 @@ export type Database = {
           check_out_id?: number
           notes?: string
           object_id?: number
+          owner_return_report?: string
+          owner_time_in?: string | null
           time_in?: string | null
           time_out?: string
           user_id?: string

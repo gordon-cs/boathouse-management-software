@@ -1,23 +1,41 @@
 import { Link } from "react-router-dom";
 import type { Boat } from "@features/boats/api/boats.api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export type BoatCheckoutRower = {
   id: string;
   name: string;
+  hasReturned?: boolean;
 };
 
 export default function BoatCheckoutCard({
   boat,
   boatId,
+  checkoutId,
   rowers,
+  currentUserId,
+  isJoining,
+  canJoin,
+  onJoin,
 }: {
   boat: Boat | undefined;
   boatId: number;
+  checkoutId: number;
   rowers: BoatCheckoutRower[];
+  currentUserId: string | null;
+  isJoining: boolean;
+  canJoin: boolean;
+  onJoin: (checkoutId: number) => void;
 }) {
   const capacity = boat?.seats ?? rowers.length;
   const availableSeats = Math.max(0, capacity - rowers.length);
+  const isAlreadyJoined = rowers.some((rower) => rower.id === currentUserId);
+  const canCurrentUserJoin =
+    canJoin &&
+    Boolean(currentUserId) &&
+    availableSeats > 0 &&
+    !isAlreadyJoined;
 
   return (
     <Card>
@@ -56,6 +74,9 @@ export default function BoatCheckoutCard({
               >
                 {rower.name}
               </Link>
+              {rower.hasReturned && (
+                <p className="mt-1 text-xs text-muted-foreground">Returned</p>
+              )}
             </div>
           ))}
 
@@ -71,6 +92,23 @@ export default function BoatCheckoutCard({
             </div>
           ))}
         </div>
+
+        {canCurrentUserJoin && (
+          <Button
+            className="mt-4 w-full"
+            variant="outline"
+            disabled={isJoining}
+            onClick={() => onJoin(checkoutId)}
+          >
+            {isJoining ? "Joining..." : "Join Boat"}
+          </Button>
+        )}
+
+        {isAlreadyJoined && (
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            You are joined to this boat.
+          </p>
+        )}
       </CardContent>
     </Card>
   );
