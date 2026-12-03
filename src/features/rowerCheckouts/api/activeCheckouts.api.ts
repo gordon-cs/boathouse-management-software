@@ -5,11 +5,13 @@ import { getUserDisplayName } from "@features/users/api/users.api";
 type AdditionalRower = {
   check_out_id: number;
   additional_rower_id: string;
+  time_in: string | null;
 };
 
 type CheckoutRower = {
   id: string;
   name: string;
+  hasReturned: boolean;
 };
 
 export async function getActiveBoatCheckouts() {
@@ -53,7 +55,7 @@ export async function getActiveBoatCheckouts() {
   if (checkoutIds.length > 0) {
     const { data, error } = await supabase
       .from("additional_rower")
-      .select("check_out_id, additional_rower_id")
+      .select("check_out_id, additional_rower_id, time_in")
       .in("check_out_id", checkoutIds);
 
     if (error) throw error;
@@ -77,6 +79,7 @@ export async function getActiveBoatCheckouts() {
       name:
         userNameById.get(rower.additional_rower_id) ??
         `User #${rower.additional_rower_id}`,
+      hasReturned: rower.time_in !== null,
     });
 
     rowersByCheckout.set(rower.check_out_id, rowers);
@@ -91,6 +94,7 @@ export async function getActiveBoatCheckouts() {
       name:
         userNameById.get(checkout.user_id) ??
         `User #${checkout.user_id}`,
+      hasReturned: checkout.owner_time_in !== null,
     };
 
     return {
