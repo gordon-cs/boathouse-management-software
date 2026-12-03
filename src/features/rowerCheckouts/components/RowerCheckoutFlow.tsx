@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { useAuth } from "@/context/useAuth";
 import type { Boat } from "@features/boats/api/boats.api";
-import { useAvailableBoats } from "@features/boats/hooks/useBoats";
+import { useAvailableBoats, useBoats } from "@features/boats/hooks/useBoats";
 import type { Erg } from "@features/ergs/api/ergs.api";
 import { useErgs } from "@features/ergs/hooks/useErgs";
 import type { Checkout } from "@features/checkouts/api/checkouts.api";
@@ -167,6 +167,7 @@ export default function RowerCheckoutFlow({
 }: RowerCheckoutFlowProps) {
   const { session, loading: authIsLoading } = useAuth();
   const boats = useAvailableBoats(assetType === "boat");
+  const allBoats = useBoats(assetType === "boat");
   const ergs = useErgs(assetType === "erg");
   const users = useUsers();
   const checkouts = useCheckouts();
@@ -183,6 +184,7 @@ export default function RowerCheckoutFlow({
   const isPending =
     authIsLoading ||
     (assetType === "boat" ? boats.isPending : ergs.isPending) ||
+    (assetType === "boat" && allBoats.isPending) ||
     users.isPending ||
     checkouts.isPending ||
     additionalRowers.isPending;
@@ -197,6 +199,7 @@ export default function RowerCheckoutFlow({
 
   const error =
     (assetType === "boat" ? boats.error : ergs.error) ??
+    (assetType === "boat" ? allBoats.error : null) ??
     users.error ??
     checkouts.error ??
     additionalRowers.error;
@@ -223,12 +226,7 @@ export default function RowerCheckoutFlow({
   const assetArticle = assetType === "boat" ? "a" : "an";
   const assets: RowerCheckoutAsset[] =
     assetType === "boat"
-      ? (boats.data ?? [])
-          .filter(
-            (boat): boat is Boat =>
-              boat.boat_id !== null && boat.name !== null,
-          )
-          .map((boat) => ({
+      ? (allBoats.data ?? []).map((boat) => ({
             id: boat.boat_id,
             name: boat.name,
             isAvailable: true,
@@ -262,6 +260,11 @@ export default function RowerCheckoutFlow({
           additionalCheckoutIds.has(checkout.check_out_id)),
     )
     .sort((first, second) => second.time_out.localeCompare(first.time_out));
+  const availableBoatIds = new Set(
+    (boats.data ?? [])
+      .map((boat) => boat.boat_id)
+      .filter((boatId): boatId is number => boatId !== null),
+  );
   const checkedOutAssetIds = new Set(
     (checkouts.data ?? [])
       .filter((checkout) => checkout.time_in === null)
@@ -271,6 +274,7 @@ export default function RowerCheckoutFlow({
     (asset) =>
       !asset.isRetired &&
       asset.isAvailable !== false &&
+      (assetType !== "boat" || availableBoatIds.has(asset.id)) &&
       !checkedOutAssetIds.has(asset.id),
   );
   const searchResults = fuzzySearchAssets(availableAssets, search);

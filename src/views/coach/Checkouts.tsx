@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useBoats } from "@features/boats/hooks/useBoats";
+import CreateCheckoutDialog from "@features/checkouts/components/CreateCheckoutDialog";
 import EditCheckoutDialog from "@features/checkouts/components/EditCheckoutDialog";
 import {
   useAdditionalRowers,
@@ -181,6 +182,12 @@ function Checkouts() {
       description="Browse checkout records and their linked repairs."
       listTitle="Checkouts"
       listDescription="Select a checkout to view its information."
+      listAction={
+        <CreateCheckoutDialog
+          boats={boats.data ?? []}
+          users={users.data ?? []}
+        />
+      }
       list={
         <DataTable
           columns={columns}

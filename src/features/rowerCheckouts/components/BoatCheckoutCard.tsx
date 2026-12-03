@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import type { Boat } from "@features/boats/api/boats.api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +37,6 @@ export default function BoatCheckoutCard({
           </span>
         </div>
       </CardHeader>
-
       <CardContent>
         <p className="mb-3 text-sm font-medium">Rowers</p>
 
