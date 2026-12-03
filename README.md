@@ -33,8 +33,10 @@ overrides `.env.local`, so `npm run dev` uses local Supabase without changing
 the hosted project settings.
 
 Use `npm run db:reset` to recreate the local database from migrations and
-`supabase/seed.sql`; this deletes local database data. Use `npm run db:stop`
-when finished. The local database starts without sample records.
+`supabase/seed.sql`; this deletes local database data and repopulates it with
+fictional boats, ergs, users, a checkout, and a repair. The seeded user profiles
+are not login accounts; sign up through the local app to test authentication.
+Use `npm run db:stop` when finished.
 
 [Problem Statement](https://docs.google.com/document/d/1xPRC_YmjQq9dh2R2LygagJhpdu-roNbhPdt--BVLfn4/edit?usp=sharing)
 
