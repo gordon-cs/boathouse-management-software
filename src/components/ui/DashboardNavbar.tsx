@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { ComponentProps } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
+  Dumbbell,
   Ship,
   Users,
   Wrench,
@@ -16,6 +17,7 @@ import { supabase } from "@/lib/supabaseClient";
 
 const navItems = [
   { label: "Boats", path: "/boats", icon: Ship },
+  { label: "Ergs", path: "/ergs", icon: Dumbbell },
   { label: "Checkouts", path: "/checkouts", icon: ClipboardList },
   { label: "Rowers", path: "/rowers", icon: Users },
   { label: "Repairs", path: "/repairs", icon: Wrench },

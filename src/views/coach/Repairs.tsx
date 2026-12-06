@@ -10,7 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import type { Boat } from "@features/boats/api/boats.api";
 import { useBoats } from "@features/boats/hooks/useBoats";
+import type { Erg } from "@features/ergs/api/ergs.api";
+import { useErgs } from "@features/ergs/hooks/useErgs";
 import { useCheckouts } from "@features/checkouts/hooks/useCheckouts";
 import CreateRepairDialog from "@features/repairs/components/CreateRepairDialog";
 import EditRepairDialog from "@features/repairs/components/EditRepairDialog";
@@ -27,23 +30,48 @@ function formatRepairStatus(status: Repair["status"]) {
       : "Complete";
 }
 
+type EquipmentInfo = {
+  label: "Boat" | "Erg";
+  name: string;
+  path: string;
+};
+
+function getBoatInfo(boat: Boat): EquipmentInfo {
+  return {
+    label: "Boat",
+    name: boat.name ?? `Boat #${boat.boat_id}`,
+    path: `/boats?boatId=${boat.boat_id}`,
+  };
+}
+
+function getErgInfo(erg: Erg): EquipmentInfo {
+  return {
+    label: "Erg",
+    name: `${erg.number} — ${erg.name?.trim() || "Unnamed erg"}`,
+    path: `/ergs?ergId=${erg.erg_id}`,
+  };
+}
+
 function Repairs() {
   const { repairId } = useParams();
   const repairs = useRepairs();
   const boats = useBoats();
+  const ergs = useErgs();
   const checkouts = useCheckouts();
   const users = useUsers();
 
   if (
     repairs.isPending ||
     boats.isPending ||
+    ergs.isPending ||
     checkouts.isPending ||
     users.isPending
   ) {
     return <p className="text-sm text-muted-foreground">Loading repairs...</p>;
   }
 
-  const error = repairs.error ?? boats.error ?? checkouts.error ?? users.error;
+  const error =
+    repairs.error ?? boats.error ?? ergs.error ?? checkouts.error ?? users.error;
   if (error) {
     return (
       <p className="text-sm text-destructive" role="alert">
@@ -52,19 +80,22 @@ function Repairs() {
     );
   }
 
-  const boatIds = new Set((boats.data ?? []).map((boat) => boat.boat_id));
+  const equipmentById = new Map<number, EquipmentInfo>();
+  for (const boat of boats.data ?? []) {
+    equipmentById.set(boat.boat_id, getBoatInfo(boat));
+  }
+  for (const erg of ergs.data ?? []) {
+    equipmentById.set(erg.erg_id, getErgInfo(erg));
+  }
   const repairList = (repairs.data ?? []).filter((repair) =>
-    boatIds.has(repair.object_id)
+    equipmentById.has(repair.object_id)
   );
   const selectedRepair =
     repairList.find((repair) => repair.repair_id === Number(repairId)) ??
     (repairId ? undefined : repairList[0]);
-  const boatNames = new Map(
-    (boats.data ?? []).map((boat) => [
-      boat.boat_id,
-      boat.name ?? `Boat #${boat.boat_id}`,
-    ])
-  );
+  const selectedEquipment = selectedRepair
+    ? equipmentById.get(selectedRepair.object_id)
+    : undefined;
   const userNames = new Map(
     (users.data ?? []).map((user) => [user.user_id, getUserDisplayName(user)])
   );
@@ -84,6 +115,12 @@ function Repairs() {
           Repair #{repair.repair_id}
         </Link>
       ),
+    },
+    {
+      id: "equipment",
+      header: "Equipment",
+      getValue: (repair) =>
+        equipmentById.get(repair.object_id)?.name ?? "Equipment unavailable",
     },
     {
       id: "type",
@@ -106,12 +143,6 @@ function Repairs() {
       id: "date",
       header: "Date",
       getValue: (repair) => repair.date,
-    },
-    {
-      id: "boat",
-      header: "Boat",
-      getValue: (repair) =>
-        boatNames.get(repair.object_id) ?? `Boat #${repair.object_id}`,
     },
     {
       id: "rower",
@@ -183,14 +214,16 @@ function Repairs() {
               <CardDescription>
                 {selectedRepair.repair_type ?? "Repair details"}
               </CardDescription>
-              <CardAction>
-                <EditRepairDialog
-                  boats={boats.data ?? []}
-                  checkouts={checkouts.data ?? []}
-                  repair={selectedRepair}
-                  users={users.data ?? []}
-                />
-              </CardAction>
+              {selectedEquipment?.label === "Boat" && (
+                <CardAction>
+                  <EditRepairDialog
+                    boats={boats.data ?? []}
+                    checkouts={checkouts.data ?? []}
+                    repair={selectedRepair}
+                    users={users.data ?? []}
+                  />
+                </CardAction>
+              )}
             </CardHeader>
             <CardContent className="space-y-6">
               <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
@@ -211,15 +244,18 @@ function Repairs() {
                   <dd>{selectedRepair.is_usable ? "Yes" : "No"}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Boat</dt>
+                  <dt className="text-muted-foreground">Equipment</dt>
                   <dd>
-                    <Link
-                      className="text-primary underline underline-offset-4 hover:decoration-2"
-                      to={`/boats?boatId=${selectedRepair.object_id}`}
-                    >
-                      {boatNames.get(selectedRepair.object_id) ??
-                        `Boat #${selectedRepair.object_id}`}
-                    </Link>
+                    {selectedEquipment ? (
+                      <Link
+                        className="text-primary underline underline-offset-4 hover:decoration-2"
+                        to={selectedEquipment.path}
+                      >
+                        {selectedEquipment.label} {selectedEquipment.name}
+                      </Link>
+                    ) : (
+                      "Equipment unavailable"
+                    )}
                   </dd>
                 </div>
                 <div>

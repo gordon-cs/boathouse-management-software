@@ -27,6 +27,50 @@ export async function createRepair(repair: TablesInsert<"repair">): Promise<Repa
   return data;
 }
 
+export async function saveCheckoutReturnReport({
+  checkOutId,
+  objectId,
+  userId,
+  date,
+  report,
+}: {
+  checkOutId: number;
+  objectId: number;
+  userId: string;
+  date: string;
+  report: string;
+}): Promise<Repair> {
+  const repairType = "Rower return report";
+  const { data: existingRepair, error: lookupError } = await supabase
+    .from("repair")
+    .select()
+    .eq("check_out_id", checkOutId)
+    .eq("user_id", userId)
+    .eq("repair_type", repairType)
+    .order("repair_id", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (lookupError) {
+    throw lookupError;
+  }
+
+  if (existingRepair) {
+    return existingRepair;
+  }
+
+  return createRepair({
+    object_id: objectId,
+    check_out_id: checkOutId,
+    user_id: userId,
+    repair_type: repairType,
+    date,
+    status: "to_do",
+    is_usable: false,
+    data: report,
+  });
+}
+
 export async function updateRepair({
   repairId,
   updates,

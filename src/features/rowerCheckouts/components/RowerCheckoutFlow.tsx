@@ -28,10 +28,12 @@ import {
 import { formatCheckoutTime } from "@features/checkouts/checkoutTime";
 import { getUserDisplayName } from "@features/users/api/users.api";
 import { useUsers } from "@features/users/hooks/useUsers";
+import { useSaveCheckoutReturnReport } from "@features/repairs/hooks/useRepairs";
 import { useActiveCheckoutsRealtime } from "../hooks/useActiveCheckoutsRealtime";
 
 type RowerCheckoutAsset = {
   id: number;
+  number?: number;
   name: string;
   isAvailable: boolean | null;
   isRetired: boolean | null;
@@ -42,6 +44,7 @@ type RowerCheckoutFlowProps = {
   assetType: "boat" | "erg";
   startCheckInOnLoad?: boolean;
   onCheckout?: (checkout: { boatName: string; timeOut: string }) => void;
+  onCheckInComplete?: () => void;
 };
 
 const MAX_VISIBLE_ASSETS = 5;
@@ -155,7 +158,15 @@ function BoatSpecs({ boat }: { boat: Boat }) {
 
 function ErgSpecs({ erg }: { erg: Erg }) {
   return (
-    <dl className="grid grid-cols-3 gap-3 rounded-xl border bg-muted/30 p-4 text-sm">
+    <dl className="grid grid-cols-2 gap-3 rounded-xl border bg-muted/30 p-4 text-sm sm:grid-cols-4">
+      <div>
+        <dt className="text-muted-foreground">Type</dt>
+        <dd className="font-medium">
+          {erg.type
+            ? erg.type.replace("_", " ").replace(/\b\w/g, (letter: string) => letter.toUpperCase())
+            : "Not recorded"}
+        </dd>
+      </div>
       <div>
         <dt className="text-muted-foreground">Number</dt>
         <dd className="font-medium">{erg.number}</dd>
@@ -176,6 +187,7 @@ export default function RowerCheckoutFlow({
   assetType,
   startCheckInOnLoad = false,
   onCheckout,
+  onCheckInComplete,
 }: RowerCheckoutFlowProps) {
   const navigate = useNavigate();
   const { session, loading: authIsLoading } = useAuth();
@@ -189,6 +201,7 @@ export default function RowerCheckoutFlow({
   const returnCheckoutToRacks = useReturnCheckoutToRacks();
   const updateAdditionalRower = useUpdateAdditionalRower();
   const updateCheckout = useUpdateCheckout();
+  const saveCheckoutReturnReport = useSaveCheckoutReturnReport();
   const [search, setSearch] = useState("");
   const [selectedAssetId, setSelectedAssetId] = useState<number | null>(null);
   const [checkingInId, setCheckingInId] = useState<number | null>(null);
@@ -254,7 +267,8 @@ export default function RowerCheckoutFlow({
           }))
       : (ergs.data ?? []).map((erg) => ({
           id: erg.erg_id,
-          name: erg.name?.trim() || `Erg #${erg.number}`,
+          number: erg.number,
+          name: erg.name?.trim() || "Unnamed erg",
           isAvailable: erg.is_available,
           isRetired: erg.is_retired,
           specs: <ErgSpecs erg={erg} />,
@@ -277,7 +291,10 @@ export default function RowerCheckoutFlow({
     .filter(
       (checkout) =>
         assetIds.has(checkout.object_id) &&
-        ((checkout.user_id === userId && checkout.owner_time_in == null) ||
+        ((checkout.user_id === userId &&
+          (assetType === "erg"
+            ? checkout.time_in === null
+            : checkout.owner_time_in == null)) ||
           additionalCheckoutIds.has(checkout.check_out_id)),
     )
     .sort((first, second) => second.time_out.localeCompare(first.time_out));
@@ -298,6 +315,21 @@ export default function RowerCheckoutFlow({
       (assetType !== "boat" || availableBoatIds.has(asset.id)) &&
       !checkedOutAssetIds.has(asset.id),
   );
+  const inUseErgs =
+    assetType === "erg"
+      ? (checkouts.data ?? [])
+          .filter(
+            (checkout) =>
+              assetIds.has(checkout.object_id) && checkout.time_in === null,
+          )
+          .map((checkout) => ({
+            checkout,
+            asset: assetById.get(checkout.object_id),
+            rower: users.data?.find(
+              (user) => user.user_id === checkout.user_id,
+            ),
+          }))
+      : [];
   const searchResults = fuzzySearchAssets(availableAssets, search);
   const selectedAsset = availableAssets.find(
     (asset) => asset.id === selectedAssetId,
@@ -306,10 +338,18 @@ export default function RowerCheckoutFlow({
   const isUpdatingCheckout =
     returnCheckoutToRacks.isPending ||
     updateCheckout.isPending ||
-    updateAdditionalRower.isPending;
+    updateAdditionalRower.isPending ||
+    saveCheckoutReturnReport.isPending;
 
   async function handleCheckOut() {
     if (!selectedAsset) {
+      return;
+    }
+
+    if (
+      assetType === "erg" &&
+      !window.confirm(`Are you sure you want to check out ${selectedAsset.name}?`)
+    ) {
       return;
     }
 
@@ -365,6 +405,16 @@ export default function RowerCheckoutFlow({
     }
 
     try {
+      if (report) {
+        await saveCheckoutReturnReport.mutateAsync({
+          checkOutId: checkout.check_out_id,
+          objectId: checkout.object_id,
+          userId,
+          date: timeIn.slice(0, 10),
+          report,
+        });
+      }
+
       if (
         assetType === "boat" &&
         isBoatBackOnRacks &&
@@ -380,6 +430,7 @@ export default function RowerCheckoutFlow({
         await updateCheckout.mutateAsync({
           checkOutId: checkout.check_out_id,
           updates: {
+            ...(assetType === "erg" ? { time_in: timeIn } : {}),
             owner_time_in: timeIn,
             owner_return_report: report,
           },
@@ -397,7 +448,11 @@ export default function RowerCheckoutFlow({
       setCheckingInId(null);
       setReturnReport("");
       setIsBoatBackOnRacks(false);
-      navigate("/rower-checkouts", { replace: true });
+      onCheckInComplete?.();
+      navigate(
+        assetType === "boat" ? "/rower-checkouts" : "/rower-erg-checkouts",
+        { replace: true },
+      );
     } catch (error) {
       setActionError(getErrorMessage(error, `Could not check in the ${assetLabel}.`));
     }
@@ -406,12 +461,14 @@ export default function RowerCheckoutFlow({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <header className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">
-          Welcome, {rowerName}
-        </p>
-        <h2 className="text-2xl font-semibold tracking-tight">
+        {assetType === "boat" && (
+          <p className="text-sm font-medium text-muted-foreground">
+            Welcome, {rowerName}
+          </p>
+        )}
+        <h1 className="text-2xl font-semibold tracking-tight">
           {assetTitle} Checkouts
-        </h2>
+        </h1>
         <p className="text-sm text-muted-foreground">
           Find your {assetLabel}, check it out, and check it back in when you
           return.
@@ -443,7 +500,13 @@ export default function RowerCheckoutFlow({
                     />
                   </div>
                   <CardTitle className="pt-2">
-                    {asset?.name ?? `${assetTitle} #${checkout.object_id}`}
+                    {asset
+                      ? assetType === "erg"
+                        ? `${asset.number} — ${asset.name}`
+                        : asset.name
+                      : assetType === "erg"
+                        ? "Erg details unavailable"
+                        : `${assetTitle} #${checkout.object_id}`}
                   </CardTitle>
                   <CardDescription>
                     Checked out at{" "}
@@ -626,7 +689,11 @@ export default function RowerCheckoutFlow({
                       }}
                       type="button"
                     >
-                      <span className="min-w-0 truncate">{asset.name}</span>
+                      <span className="min-w-0 truncate">
+                        {assetType === "erg"
+                          ? `${asset.number} — ${asset.name}`
+                          : asset.name}
+                      </span>
                       {selectedAssetId === asset.id && (
                         <Check
                           aria-hidden="true"
@@ -645,6 +712,43 @@ export default function RowerCheckoutFlow({
               </p>
             )}
 
+            {assetType === "erg" && (
+              <section aria-label="Ergs currently in use" className="space-y-3">
+                <h3 className="text-sm font-semibold">Currently in use</h3>
+                {inUseErgs.length ? (
+                  <ul className="divide-y overflow-hidden rounded-lg border">
+                    {inUseErgs.map(({ checkout, asset, rower }) => (
+                      <li
+                        className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
+                        key={checkout.check_out_id}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium">
+                            {asset
+                              ? `${asset.number} — ${asset.name}`
+                              : "Erg details unavailable"}
+                          </span>
+                          <span className="block text-muted-foreground">
+                            Checked out by{" "}
+                            {rower
+                              ? getUserDisplayName(rower)
+                              : "Rower"}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-muted-foreground">
+                          {formatCheckoutTime(checkout.time_out)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                    No ergs are currently in use.
+                  </p>
+                )}
+              </section>
+            )}
+
             {selectedAsset && (
               <div className="space-y-3 border-t pt-4">
                 {selectedAsset.specs}
@@ -660,7 +764,9 @@ export default function RowerCheckoutFlow({
                 >
                   {isCreatingCheckout
                     ? "Checking out..."
-                    : `${assetType === "boat" ? "Sign out" : "Check out"} ${selectedAsset.name}`}
+                    : assetType === "boat"
+                      ? `Sign out ${selectedAsset.name}`
+                      : "Check out erg"}
                 </Button>
               </div>
             )}

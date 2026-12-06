@@ -4,64 +4,111 @@ import type { Tables, TablesInsert, TablesUpdate } from "@db-types/supabase";
 export type Checkout = Tables<"check_out">;
 export type AdditionalRower = Tables<"additional_rower">;
 
-export type ActiveAdditionalRowerCheckout = {
+export type ActiveRowerCheckout = {
   checkOutId: number;
   boatName: string;
-  joinedAt: string;
   timeOut: string;
+  joinedAt: string | null;
+  isJoined: boolean;
 };
 
-export async function getActiveAdditionalRowerCheckout(
+export async function getActiveRowerCheckout(
   userId: string,
-): Promise<ActiveAdditionalRowerCheckout | null> {
-  const { data: memberships, error: membershipError } = await supabase
-    .from("additional_rower")
-    .select("check_out_id, joined_at")
-    .eq("additional_rower_id", userId)
-    .is("time_in", null)
-    .order("joined_at", { ascending: true })
-    .limit(2);
+): Promise<ActiveRowerCheckout | null> {
+  const [ownersResult, membershipsResult] = await Promise.all([
+    supabase
+      .from("check_out")
+      .select("check_out_id, object_id, time_out")
+      .eq("user_id", userId)
+      .is("owner_time_in", null)
+      .order("time_out", { ascending: false }),
+    supabase
+      .from("additional_rower")
+      .select("check_out_id, joined_at")
+      .eq("additional_rower_id", userId)
+      .is("time_in", null)
+      .order("joined_at", { ascending: false })
+      .limit(2),
+  ]);
 
-  if (membershipError) {
-    throw membershipError;
+  if (ownersResult.error) {
+    throw ownersResult.error;
   }
 
-  if (memberships.length > 1) {
+  if (membershipsResult.error) {
+    throw membershipsResult.error;
+  }
+
+  if (membershipsResult.data.length > 1) {
     throw new Error(
       "You are recorded as joined to more than one active boat. Please ask a coach for help.",
     );
   }
 
-  const membership = memberships[0];
-  if (!membership) {
+  const membership = membershipsResult.data[0];
+  const joinedCheckouts =
+    membership === undefined
+      ? []
+      : await (async () => {
+          const { data, error } = await supabase
+            .from("check_out")
+            .select("check_out_id, object_id, time_out")
+            .eq("check_out_id", membership.check_out_id);
+
+          if (error) {
+            throw error;
+          }
+
+          return data.map((checkout) => ({
+            ...checkout,
+            joinedAt: membership.joined_at,
+            isJoined: true,
+          }));
+        })();
+
+  const candidates = [
+    ...ownersResult.data.map((checkout) => ({
+      ...checkout,
+      joinedAt: null,
+      isJoined: false,
+    })),
+    ...joinedCheckouts,
+  ];
+
+  if (!candidates.length) {
     return null;
-  }
-
-  const { data: checkout, error: checkoutError } = await supabase
-    .from("check_out")
-    .select("object_id, time_out")
-    .eq("check_out_id", membership.check_out_id)
-    .single();
-
-  if (checkoutError) {
-    throw checkoutError;
   }
 
   const { data: boat, error: boatError } = await supabase
     .from("boat")
-    .select("name")
-    .eq("boat_id", checkout.object_id)
-    .maybeSingle();
+    .select("boat_id, name")
+    .in(
+      "boat_id",
+      [...new Set(candidates.map((checkout) => checkout.object_id))],
+    )
+    .order("boat_id");
 
   if (boatError) {
     throw boatError;
   }
 
+  const boatById = new Map(boat.map((item) => [item.boat_id, item.name]));
+  const activeCheckout = candidates
+    .filter((checkout) => boatById.has(checkout.object_id))
+    .sort((first, second) => second.time_out.localeCompare(first.time_out))[0];
+
+  if (!activeCheckout) {
+    return null;
+  }
+
   return {
-    checkOutId: membership.check_out_id,
-    boatName: boat?.name ?? `Boat #${checkout.object_id}`,
-    joinedAt: membership.joined_at,
-    timeOut: checkout.time_out,
+    checkOutId: activeCheckout.check_out_id,
+    boatName:
+      boatById.get(activeCheckout.object_id) ??
+      `Boat #${activeCheckout.object_id}`,
+    joinedAt: activeCheckout.joinedAt,
+    timeOut: activeCheckout.time_out,
+    isJoined: activeCheckout.isJoined,
   };
 }
 

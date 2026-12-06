@@ -1,11 +1,10 @@
-import { Link } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useActiveCheckouts } from "../hooks/useActiveCheckouts";
 import BoatCheckoutCard from "./BoatCheckoutCard";
 import { useAuth } from "@/context/useAuth";
 import {
-  useActiveAdditionalRowerCheckout,
+  useActiveRowerCheckout,
   useCreateAdditionalRower,
 } from "@features/checkouts/hooks/useCheckouts";
 import { useState } from "react";
@@ -15,7 +14,7 @@ export default function CheckoutCatalog() {
   const { session } = useAuth();
   const createAdditionalRower = useCreateAdditionalRower();
   const navigate = useNavigate();
-  const activeMembership = useActiveAdditionalRowerCheckout(session?.user.id);
+  const activeCheckout = useActiveRowerCheckout(session?.user.id);
   const [joiningCheckoutId, setJoiningCheckoutId] = useState<number | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
   const {
@@ -40,7 +39,7 @@ export default function CheckoutCatalog() {
     );
   }
 
-  if (activeMembership.isPending) {
+  if (activeCheckout.isPending) {
     return (
       <p className="text-sm text-muted-foreground">
         Checking your current boat...
@@ -48,16 +47,27 @@ export default function CheckoutCatalog() {
     );
   }
 
-  if (activeMembership.error) {
+  if (activeCheckout.error) {
     return (
       <p className="text-sm text-destructive" role="alert">
         Could not check whether you are already in a boat:{" "}
-        {activeMembership.error.message}
+        {activeCheckout.error.message}
       </p>
     );
   }
 
+  function goToActiveCheckout() {
+    navigate("/rower-checkouts/new", {
+      state: { showActiveCheckoutNotice: true },
+    });
+  }
+
   async function handleJoin(checkoutId: number) {
+    if (activeCheckout.data) {
+      goToActiveCheckout();
+      return;
+    }
+
     if (!session?.user.id) {
       setJoinError("Sign in to join this checkout.");
       return;
@@ -91,14 +101,21 @@ export default function CheckoutCatalog() {
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Active checkouts
-        </h1>
-
-        <p className="text-sm text-muted-foreground">
-          View boats currently checked out and their rowers.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Boat Checkout
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Join a boat with an open seat or check out a new boat
+          </p>
+        </div>
+        {activeCheckout.data && (
+          <Button onClick={() => navigate("/rower-checkouts/new")}>
+            <ArrowRight aria-hidden="true" />
+            Resume your row
+          </Button>
+        )}
       </header>
 
       {joinError && (
@@ -106,13 +123,14 @@ export default function CheckoutCatalog() {
           {joinError}
         </p>
       )}
-      {activeMembership.data && (
+      {activeCheckout.data && (
         <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
-          You are currently joined to {activeMembership.data.boatName}. Check
-          in before joining another boat.
+          You are currently in {activeCheckout.data.boatName}. Complete this
+          checkout before taking another boat out.
         </p>
       )}
 
+      <h2 className="text-lg font-semibold tracking-tight">Active checkouts</h2>
       <section
         aria-label="Currently checked-out boats"
         className="max-h-[min(68svh,56rem)] min-h-64 space-y-4 overflow-y-auto pr-2"
@@ -127,9 +145,7 @@ export default function CheckoutCatalog() {
               rowers={checkout.rowers}
               currentUserId={session?.user.id ?? null}
               isJoining={joiningCheckoutId === checkout.check_out_id}
-              canJoin={
-                checkout.owner_time_in == null && !activeMembership.data
-              }
+              canJoin={checkout.owner_time_in == null}
               onJoin={handleJoin}
             />
           ))
@@ -149,11 +165,15 @@ export default function CheckoutCatalog() {
       </section>
 
       <div className="flex justify-end border-t pt-5">
-        <Button asChild>
-          <Link to="/rower-checkouts/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Create new checkout
-          </Link>
+        <Button
+          onClick={() =>
+            activeCheckout.data
+              ? goToActiveCheckout()
+              : navigate("/rower-checkouts/new")
+          }
+        >
+          <Plus className="mr-2 h-4 w-4" />
+          Create new checkout
         </Button>
       </div>
     </div>

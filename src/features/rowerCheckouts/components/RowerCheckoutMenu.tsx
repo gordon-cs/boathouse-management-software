@@ -9,6 +9,7 @@ import {
   useAdditionalRowers,
   useCheckouts,
 } from "@features/checkouts/hooks/useCheckouts";
+import { useErgs } from "@features/ergs/hooks/useErgs";
 
 const checkoutViews = [
   { label: "Boat checkout", path: "/rower-checkouts" },
@@ -20,13 +21,16 @@ export default function RowerCheckoutMenu() {
   const { session } = useAuth();
   const checkouts = useCheckouts();
   const additionalRowers = useAdditionalRowers();
+  const ergs = useErgs();
   const [isOpen, setIsOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const isLoadingCheckoutStatus =
-    checkouts.isPending || additionalRowers.isPending;
-  const checkoutStatusError = checkouts.error ?? additionalRowers.error;
+    checkouts.isPending || additionalRowers.isPending || ergs.isPending;
+  const checkoutStatusError =
+    checkouts.error ?? additionalRowers.error ?? ergs.error;
   const userId = session?.user.id;
+  const ergIds = new Set((ergs.data ?? []).map((erg) => erg.erg_id));
   const openAdditionalCheckoutIds = new Set(
     (additionalRowers.data ?? [])
       .filter(
@@ -37,7 +41,9 @@ export default function RowerCheckoutMenu() {
   );
   const hasOpenCheckout = (checkouts.data ?? []).some(
     (checkout) =>
-      ((checkout.user_id === userId && checkout.owner_time_in == null) ||
+      ((checkout.user_id === userId &&
+        (checkout.owner_time_in == null ||
+          (ergIds.has(checkout.object_id) && checkout.time_in === null))) ||
         openAdditionalCheckoutIds.has(checkout.check_out_id)),
   );
   const isLogoutBlocked =
