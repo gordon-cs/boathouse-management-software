@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
 import RecordBrowserLayout from "@/components/ui/RecordBrowserLayout";
 import RecordNotes from "@/components/ui/RecordNotes";
@@ -54,6 +54,7 @@ function getErgInfo(erg: Erg): EquipmentInfo {
 
 function Repairs() {
   const { repairId } = useParams();
+  const navigate = useNavigate();
   const repairs = useRepairs();
   const boats = useBoats();
   const ergs = useErgs();
@@ -194,6 +195,7 @@ function Repairs() {
           columns={columns}
           emptyMessage="No repairs found."
           getRowId={(repair) => repair.repair_id}
+          onRowClick={(repair) => navigate(`/repairs/${repair.repair_id}`)}
           rows={repairList}
           selectedRowId={selectedRepair?.repair_id}
           defaultSort={[
@@ -228,23 +230,23 @@ function Repairs() {
             <CardContent className="space-y-6">
               <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-muted-foreground">Type</dt>
+                  <dt className="record-detail-label">Type</dt>
                   <dd>{selectedRepair.repair_type ?? "Not recorded"}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Date</dt>
+                  <dt className="record-detail-label">Date</dt>
                   <dd>{selectedRepair.date ?? "Not recorded"}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Status</dt>
+                  <dt className="record-detail-label">Status</dt>
                   <dd>{formatRepairStatus(selectedRepair.status)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Rowable</dt>
+                  <dt className="record-detail-label">Rowable</dt>
                   <dd>{selectedRepair.is_usable ? "Yes" : "No"}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Equipment</dt>
+                  <dt className="record-detail-label">Equipment</dt>
                   <dd>
                     {selectedEquipment ? (
                       <Link
@@ -259,7 +261,7 @@ function Repairs() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Checkout</dt>
+                  <dt className="record-detail-label">Checkout</dt>
                   <dd>
                     {selectedRepair.check_out_id === null ? (
                       "Not linked"
@@ -274,7 +276,7 @@ function Repairs() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Reported by</dt>
+                  <dt className="record-detail-label">Reported by</dt>
                   <dd>
                     {selectedRepair.user_id === null
                       ? "Not recorded"
@@ -290,7 +292,7 @@ function Repairs() {
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-muted-foreground">Details</dt>
+                  <dt className="record-detail-label">Details</dt>
                   <dd className="whitespace-pre-wrap">
                     {selectedRepair.data ?? "Not recorded"}
                   </dd>

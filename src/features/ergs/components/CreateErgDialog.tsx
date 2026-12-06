@@ -77,7 +77,7 @@ function CreateErgDialog() {
           setIsOpen(true);
         }}
         size="sm"
-        variant="outline"
+        variant="secondary"
       >
         <Plus aria-hidden="true" />
         Add erg

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/card";
 
 type RecordBrowserLayoutProps = {
-  title: string;
+  title: ReactNode;
   description: string;
   listTitle: string;
   listDescription: string;
@@ -33,7 +33,7 @@ function RecordBrowserLayout({
       <DashboardNavbar />
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
         <header className="space-y-2">
-          <h1 className="m-0 text-3xl font-semibold tracking-tight text-foreground">
+          <h1 className="m-0 text-3xl font-semibold tracking-tight !text-aqua">
             {title}
           </h1>
           <p className="text-sm text-muted-foreground">{description}</p>

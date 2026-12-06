@@ -56,7 +56,7 @@ function EditBoatDialog({ boat }: { boat: Boat }) {
           setBoatDraft({ ...boat });
         }}
         size="sm"
-        variant="outline"
+        variant="secondary"
       >
         <Pencil aria-hidden="true" />
         Edit boat

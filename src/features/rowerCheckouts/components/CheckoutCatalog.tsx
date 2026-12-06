@@ -103,7 +103,7 @@ export default function CheckoutCatalog() {
     <div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="!text-baby-blue text-2xl font-semibold tracking-tight">
             Boat Checkout
           </h1>
           <p className="text-sm text-muted-foreground">

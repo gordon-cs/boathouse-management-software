@@ -81,7 +81,7 @@ function CreateBoatDialog() {
           setIsOpen(true);
         }}
         size="sm"
-        variant="outline"
+        variant="secondary"
       >
         <Plus aria-hidden="true" />
         Add boat

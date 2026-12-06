@@ -76,7 +76,7 @@ function CreateCheckoutDialog({
         disabled={!boats.length || !users.length}
         onClick={openDialog}
         size="sm"
-        variant="outline"
+        variant="secondary"
       >
         <Plus aria-hidden="true" />
         Add checkout

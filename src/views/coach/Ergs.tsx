@@ -256,27 +256,27 @@ function Ergs() {
               )}
               <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-muted-foreground">Type</dt>
+                  <dt className="record-detail-label">Type</dt>
                   <dd>{formatErgType(selectedErg.type)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Number</dt>
+                  <dt className="record-detail-label">Number</dt>
                   <dd>{selectedErg.number}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Model</dt>
+                  <dt className="record-detail-label">Model</dt>
                   <dd>{selectedErg.model ?? "Not recorded"}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Year</dt>
+                  <dt className="record-detail-label">Year</dt>
                   <dd>{selectedErg.year}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Status</dt>
+                  <dt className="record-detail-label">Status</dt>
                   <dd>{statusFor(selectedErg)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Available flag</dt>
+                  <dt className="record-detail-label">Available flag</dt>
                   <dd>
                     {selectedErg.is_available === null
                       ? "Not recorded"
@@ -286,7 +286,7 @@ function Ergs() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Retired</dt>
+                  <dt className="record-detail-label">Retired</dt>
                   <dd>{selectedErg.is_retired ? "Yes" : "No"}</dd>
                 </div>
               </dl>

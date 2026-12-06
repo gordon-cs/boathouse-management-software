@@ -166,7 +166,7 @@ function EditCheckoutDialog({
 
   return (
     <>
-      <Button onClick={openDialog} size="sm" variant="outline">
+      <Button onClick={openDialog} size="sm" variant="secondary">
         <Pencil aria-hidden="true" />
         Edit checkout
       </Button>

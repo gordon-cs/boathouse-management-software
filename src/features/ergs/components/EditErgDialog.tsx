@@ -88,7 +88,7 @@ function EditErgDialog({ erg }: { erg: Erg }) {
           setDraft(getErgDraft(erg));
         }}
         size="sm"
-        variant="outline"
+        variant="secondary"
       >
         <Pencil aria-hidden="true" />
         Edit erg

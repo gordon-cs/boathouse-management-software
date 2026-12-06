@@ -88,7 +88,7 @@ function CreateRepairDialog({
         disabled={!boats.length || !session?.user.id}
         onClick={openDialog}
         size="sm"
-        variant="outline"
+        variant="secondary"
       >
         <Plus aria-hidden="true" />
         Add repair

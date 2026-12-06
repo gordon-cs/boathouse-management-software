@@ -252,7 +252,7 @@ function Checkouts() {
             <CardContent className="space-y-6">
               <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-muted-foreground">Equipment</dt>
+                  <dt className="record-detail-label">Equipment</dt>
                   <dd>
                     {selectedEquipment ? (
                       <Link
@@ -267,19 +267,19 @@ function Checkouts() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Date</dt>
+                  <dt className="record-detail-label">Date</dt>
                   <dd>{formatCheckoutDate(selectedCheckout.time_out)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Time out</dt>
+                  <dt className="record-detail-label">Time out</dt>
                   <dd>{formatCheckoutTime(selectedCheckout.time_out)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Time in</dt>
+                  <dt className="record-detail-label">Time in</dt>
                   <dd>{formatCheckoutTime(selectedCheckout.time_in)}</dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-muted-foreground">Rowers</dt>
+                  <dt className="record-detail-label">Rowers</dt>
                   <dd>
                     {selectedRowerIds.map((userId, index) => (
                       <span key={userId}>

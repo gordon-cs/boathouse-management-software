@@ -48,7 +48,7 @@ export default function Login() {
   return (
     <div style={styles.container}>
       <div style={styles.card}>
-        <h2>Welcome Back</h2>
+        <h2 style={{ color: '#000' }}>Welcome Back</h2>
         <p>Sign in to your account</p>
 
         {error && <div style={styles.error}>{error}</div>}
@@ -97,10 +97,10 @@ export default function Login() {
 // Replace with CSS once we have a proper styling solution in place
 const styles: Record<string, React.CSSProperties> = {
   container: { display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#f3f4f6' },
-  card: { background: '#fff', padding: '2.5rem', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', width: '100%', maxWidth: '400px' },
+  card: { background: '#fff', color: '#000', padding: '2.5rem', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', width: '100%', maxWidth: '400px' },
   form: { display: 'flex', flexDirection: 'column', gap: '1.25rem', marginTop: '1.5rem' },
   inputGroup: { display: 'flex', flexDirection: 'column', gap: '0.5rem' },
-  input: { padding: '0.75rem', borderRadius: '4px', border: '1px solid #ccc', fontSize: '1rem' },
+  input: { padding: '0.75rem', borderRadius: '4px', border: '1px solid #ccc', fontSize: '1rem', color: '#000', backgroundColor: '#fff' },
   button: { padding: '0.75rem', borderRadius: '4px', border: 'none', backgroundColor: '#000', color: '#fff', fontSize: '1rem', cursor: 'pointer', fontWeight: 'bold' },
   error: { color: '#b91c1c', backgroundColor: '#fee2e2', padding: '0.75rem', borderRadius: '4px', fontSize: '0.875rem' }
 };

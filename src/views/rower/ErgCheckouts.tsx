@@ -66,7 +66,7 @@ export default function RowerErgCheckouts() {
               <p className="text-sm font-medium text-muted-foreground">
                 Your erg session is active
               </p>
-              <h1 className="text-3xl font-semibold tracking-tight">
+              <h1 className="!text-baby-blue text-3xl font-semibold tracking-tight">
                 Enjoy your session
               </h1>
               <p className="text-sm text-muted-foreground">

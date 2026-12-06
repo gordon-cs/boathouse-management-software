@@ -466,7 +466,7 @@ export default function RowerCheckoutFlow({
             Welcome, {rowerName}
           </p>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="!text-baby-blue text-2xl font-semibold tracking-tight">
           {assetTitle} Checkouts
         </h1>
         <p className="text-sm text-muted-foreground">

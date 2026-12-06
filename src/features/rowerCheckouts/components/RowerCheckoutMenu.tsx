@@ -85,6 +85,7 @@ export default function RowerCheckoutMenu() {
         aria-controls="rower-checkout-menu"
         aria-expanded={isOpen}
         aria-label={isOpen ? "Close checkout menu" : "Open checkout menu"}
+        className="border-white bg-transparent text-white hover:bg-white/10 hover:text-white"
         onClick={() => setIsOpen((open) => !open)}
         disabled={isSigningOut}
         size="icon"

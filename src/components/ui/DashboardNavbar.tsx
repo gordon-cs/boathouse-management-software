@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import type { ComponentProps } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Dumbbell,
   Ship,
@@ -27,6 +27,7 @@ export default function DashboardNavbar({
   className,
   ...props
 }: ComponentProps<"header">) {
+  const location = useLocation();
   const navigate = useNavigate();
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -58,25 +59,34 @@ export default function DashboardNavbar({
         className="flex items-center gap-2"
         aria-label="Dashboard navigation"
       >
-        {navItems.map(({ label, path, icon: Icon }) => (
-          <Button key={path} asChild variant="ghost">
-            <NavLink
-              to={path}
-              className={({ isActive }) =>
+        {navItems.map(({ label, path, icon: Icon }) => {
+          const isActive =
+            location.pathname === path ||
+            location.pathname.startsWith(`${path}/`);
+
+          return (
+            <Button
+              className={
                 isActive
-                  ? "bg-accent text-accent-foreground"
-                  : ""
+                  ? "bg-baby-blue text-baby-blue-foreground hover:bg-baby-blue/85 hover:text-baby-blue-foreground"
+                  : undefined
               }
+              key={path}
+              asChild
+              variant="ghost"
             >
-              <Icon className="mr-2 h-4 w-4" />
-              {label}
-            </NavLink>
-          </Button>
-        ))}
+              <NavLink to={path}>
+                <Icon className="mr-2 h-4 w-4" />
+                {label}
+              </NavLink>
+            </Button>
+          );
+        })}
       </nav>
 
       <div className="ml-auto">
         <Button
+          className="border-white bg-white text-slate-900 hover:bg-white/90"
           variant="outline"
           onClick={handleLogout}
           disabled={isSigningOut}
