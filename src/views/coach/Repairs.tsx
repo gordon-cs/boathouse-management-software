@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
 import RecordBrowserLayout from "@/components/ui/RecordBrowserLayout";
@@ -55,6 +56,7 @@ function getErgInfo(erg: Erg): EquipmentInfo {
 function Repairs() {
   const { repairId } = useParams();
   const navigate = useNavigate();
+  const [repairType, setRepairType] = useState<"boat" | "erg">("boat");
   const repairs = useRepairs();
   const boats = useBoats();
   const ergs = useErgs();
@@ -88,8 +90,10 @@ function Repairs() {
   for (const erg of ergs.data ?? []) {
     equipmentById.set(erg.erg_id, getErgInfo(erg));
   }
-  const repairList = (repairs.data ?? []).filter((repair) =>
-    equipmentById.has(repair.object_id)
+  const repairList = (repairs.data ?? []).filter(
+    (repair) =>
+      equipmentById.get(repair.object_id)?.label ===
+      (repairType === "boat" ? "Boat" : "Erg"),
   );
   const selectedRepair =
     repairList.find((repair) => repair.repair_id === Number(repairId)) ??
@@ -182,6 +186,36 @@ function Repairs() {
     <RecordBrowserLayout
       title="Repairs"
       description="Browse repair records and their linked information."
+      headerAction={
+        <div aria-label="Filter repairs by equipment type" className="flex items-center gap-3">
+          <span
+            className={repairType === "boat" ? "font-semibold text-foreground" : "text-muted-foreground"}
+          >
+            Boat
+          </span>
+          <button
+            aria-checked={repairType === "erg"}
+            aria-label="Toggle between boat and erg repairs"
+            className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-aqua bg-muted transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            onClick={() =>
+              setRepairType((current) => (current === "boat" ? "erg" : "boat"))
+            }
+            role="switch"
+            type="button"
+          >
+            <span
+              className={`pointer-events-none inline-block size-4 rounded-full bg-baby-blue shadow transition-transform ${
+                repairType === "erg" ? "translate-x-5" : "translate-x-1"
+              }`}
+            />
+          </button>
+          <span
+            className={repairType === "erg" ? "font-semibold text-foreground" : "text-muted-foreground"}
+          >
+            Erg
+          </span>
+        </div>
+      }
       listTitle="Repairs"
       listDescription="Select a repair to view its information."
       listAction={
@@ -193,7 +227,7 @@ function Repairs() {
       list={
         <DataTable
           columns={columns}
-          emptyMessage="No repairs found."
+          emptyMessage={`No ${repairType} repairs found.`}
           getRowId={(repair) => repair.repair_id}
           onRowClick={(repair) => navigate(`/repairs/${repair.repair_id}`)}
           rows={repairList}
