@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
 import RecordBrowserLayout from "@/components/ui/RecordBrowserLayout";
@@ -62,6 +63,7 @@ function getErgInfo(erg: Erg): EquipmentInfo {
 
 function Checkouts() {
   const { checkoutId } = useParams();
+  const [checkoutType, setCheckoutType] = useState<"boat" | "erg">("boat");
   const checkouts = useCheckouts();
   const boats = useBoats();
   const ergs = useErgs();
@@ -105,8 +107,10 @@ function Checkouts() {
   for (const erg of ergs.data ?? []) {
     equipmentById.set(erg.erg_id, getErgInfo(erg));
   }
-  const equipmentCheckoutList = checkoutList.filter((checkout) =>
-    equipmentById.has(checkout.object_id)
+  const equipmentCheckoutList = checkoutList.filter(
+    (checkout) =>
+      equipmentById.get(checkout.object_id)?.label ===
+      (checkoutType === "boat" ? "Boat" : "Erg"),
   );
   const selectedCheckout =
     equipmentCheckoutList.find(
@@ -211,6 +215,36 @@ function Checkouts() {
     <RecordBrowserLayout
       title="Checkouts"
       description="Browse checkout records and their linked repairs."
+      headerAction={
+        <div aria-label="Filter checkouts by equipment type" className="flex items-center gap-3">
+          <span
+            className={checkoutType === "boat" ? "font-semibold text-foreground" : "text-muted-foreground"}
+          >
+            Boat
+          </span>
+          <button
+            aria-checked={checkoutType === "erg"}
+            aria-label="Toggle between boat and erg checkouts"
+            className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-aqua bg-muted transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            onClick={() =>
+              setCheckoutType((current) => (current === "boat" ? "erg" : "boat"))
+            }
+            role="switch"
+            type="button"
+          >
+            <span
+              className={`pointer-events-none inline-block size-4 rounded-full bg-baby-blue shadow transition-transform ${
+                checkoutType === "erg" ? "translate-x-5" : "translate-x-1"
+              }`}
+            />
+          </button>
+          <span
+            className={checkoutType === "erg" ? "font-semibold text-foreground" : "text-muted-foreground"}
+          >
+            Erg
+          </span>
+        </div>
+      }
       listTitle="Checkouts"
       listDescription="Select a checkout to view its information."
       listAction={
@@ -222,7 +256,7 @@ function Checkouts() {
       list={
         <DataTable
           columns={columns}
-          emptyMessage="No checkouts found."
+          emptyMessage={`No ${checkoutType} checkouts found.`}
           getRowId={(checkout) => checkout.check_out_id}
           rows={equipmentCheckoutList}
           selectedRowId={selectedCheckout?.check_out_id}

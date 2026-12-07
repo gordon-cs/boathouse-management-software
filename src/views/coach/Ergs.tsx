@@ -27,11 +27,16 @@ import type { Repair } from "@features/repairs/api/repairs.api";
 import { useRepairs } from "@features/repairs/hooks/useRepairs";
 
 function formatErgType(type: Erg["type"]) {
-  if (!type) {
-    return "Not recorded";
+  switch (type) {
+    case "row_erg":
+      return "Row";
+    case "ski_erg":
+      return "Ski";
+    case "bike_erg":
+      return "Bike";
+    default:
+      return "Not recorded";
   }
-
-  return type.replace("_", " ").replace(/\b\w/g, (letter: string) => letter.toUpperCase());
 }
 
 function getErgDisplayName(erg: Erg) {
@@ -88,7 +93,9 @@ function Ergs() {
       render: (erg) => (
         <Link
           aria-current={selectedErg?.erg_id === erg.erg_id ? "page" : undefined}
-          className="block rounded-md px-2 py-1 font-medium text-primary underline underline-offset-4 hover:decoration-2"
+          className={`block rounded-md px-2 py-1 font-medium underline underline-offset-4 hover:decoration-2 ${
+            erg.is_retired ? "!text-destructive" : "text-primary"
+          }`}
           to={`/ergs?ergId=${erg.erg_id}`}
         >
           {getErgDisplayName(erg)}
@@ -111,6 +118,11 @@ function Ergs() {
       id: "status",
       header: "Status",
       getValue: (erg) => statusFor(erg),
+      render: (erg) => (
+        <span className={erg.is_retired ? "font-medium text-destructive" : undefined}>
+          {statusFor(erg)}
+        </span>
+      ),
     },
   ];
 
@@ -256,7 +268,7 @@ function Ergs() {
               )}
               <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>
-                  <dt className="record-detail-label">Type</dt>
+                  <dt className="record-detail-label">Erg type</dt>
                   <dd>{formatErgType(selectedErg.type)}</dd>
                 </div>
                 <div>
@@ -286,8 +298,12 @@ function Ergs() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="record-detail-label">Retired</dt>
-                  <dd>{selectedErg.is_retired ? "Yes" : "No"}</dd>
+                  <dt className={selectedErg.is_retired ? "record-detail-label !text-destructive" : "record-detail-label"}>
+                    Retired
+                  </dt>
+                  <dd className={selectedErg.is_retired ? "font-semibold text-destructive" : undefined}>
+                    {selectedErg.is_retired ? "Yes" : "No"}
+                  </dd>
                 </div>
               </dl>
               <RecordNotes

@@ -1,7 +1,13 @@
 import BoatStats from "@features/boats/components/BoatStats";
 import CreateBoatDialog from "@features/boats/components/CreateBoatDialog";
 import EditBoatDialog from "@features/boats/components/EditBoatDialog";
-import { useBoats } from "@features/boats/hooks/useBoats";
+import { Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  useBoats,
+  useRetireBoat,
+  useUpdateBoat,
+} from "@features/boats/hooks/useBoats";
 import { useCheckouts } from "@features/checkouts/hooks/useCheckouts";
 import { useRepairs } from "@features/repairs/hooks/useRepairs";
 import type { Boat } from "@features/boats/api/boats.api";
@@ -33,6 +39,8 @@ function Boats() {
   const boats = useBoats();
   const checkouts = useCheckouts();
   const repairs = useRepairs();
+  const retireBoat = useRetireBoat();
+  const updateBoat = useUpdateBoat();
 
   const isPending = boats.isPending || checkouts.isPending || repairs.isPending;
 
@@ -65,7 +73,9 @@ function Boats() {
       render: (boat) => (
         <Link
           aria-current={selectedBoat?.boat_id === boat.boat_id ? "page" : undefined}
-          className="block rounded-md px-2 py-1 font-medium text-primary underline underline-offset-4 hover:decoration-2"
+          className={`block rounded-md px-2 py-1 font-medium underline underline-offset-4 hover:decoration-2 ${
+            boat.is_retired ? "!text-destructive" : "text-primary"
+          }`}
           to={`/boats?boatId=${boat.boat_id}`}
         >
           {boat.name ?? `Boat #${boat.boat_id}`}
@@ -188,10 +198,42 @@ function Boats() {
               </CardTitle>
               <CardDescription>Boat information</CardDescription>
               <CardAction>
-                <EditBoatDialog boat={selectedBoat} />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    disabled={retireBoat.isPending || updateBoat.isPending}
+                    onClick={() => {
+                      if (selectedBoat.is_retired) {
+                        updateBoat.mutate({
+                          boatId: selectedBoat.boat_id,
+                          updates: { is_retired: false },
+                        });
+                      } else {
+                        retireBoat.mutate(selectedBoat.boat_id);
+                      }
+                    }}
+                    size="sm"
+                    variant={selectedBoat.is_retired ? "outline" : "destructive"}
+                  >
+                    {selectedBoat.is_retired ? (
+                      <Eye aria-hidden="true" />
+                    ) : (
+                      <EyeOff aria-hidden="true" />
+                    )}
+                    {selectedBoat.is_retired
+                      ? "Show in rower checkouts"
+                      : "Hide from rower checkouts"}
+                  </Button>
+                  <EditBoatDialog boat={selectedBoat} />
+                </div>
               </CardAction>
             </CardHeader>
             <CardContent>
+              {(retireBoat.error || updateBoat.error) && (
+                <p className="mb-4 text-sm text-destructive" role="alert">
+                  Could not change boat visibility:{" "}
+                  {(retireBoat.error ?? updateBoat.error)?.message}
+                </p>
+              )}
               <div className="space-y-6">
                 <BoatStats boat={selectedBoat} />
                 <RecordNotes

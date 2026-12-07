@@ -16,6 +16,7 @@ type RecordBrowserLayoutProps = {
   listDescription: string;
   list: ReactNode;
   listAction?: ReactNode;
+  headerAction?: ReactNode;
   children: ReactNode;
 };
 
@@ -26,18 +27,26 @@ function RecordBrowserLayout({
   listDescription,
   list,
   listAction,
+  headerAction,
   children,
 }: RecordBrowserLayoutProps) {
   return (
     <main className="min-h-svh bg-muted/40 px-4 py-8 text-left sm:px-6 lg:px-8">
       <DashboardNavbar />
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-        <header className="space-y-2">
-          <h1 className="m-0 text-3xl font-semibold tracking-tight !text-aqua">
-            {title}
-          </h1>
-          <p className="text-sm text-muted-foreground">{description}</p>
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="m-0 text-3xl font-semibold tracking-tight !text-aqua">
+              {title}
+            </h1>
+            <p className="text-sm text-muted-foreground">{description}</p>
+          </div>
         </header>
+        {headerAction && (
+          <div className="flex justify-start">
+            {headerAction}
+          </div>
+        )}
 
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,2fr)]">
           <Card className="min-w-0">

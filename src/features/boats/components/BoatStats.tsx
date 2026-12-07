@@ -30,8 +30,12 @@ function BoatStats({ boat }: { boat: Boat }) {
         <dd>{boat.pitch ?? "Not recorded"}</dd>
       </div>
       <div>
-        <dt className="record-detail-label">Retired</dt>
-        <dd>{boat.is_retired ? "Yes" : "No"}</dd>
+        <dt className={boat.is_retired ? "record-detail-label !text-destructive" : "record-detail-label"}>
+          Retired
+        </dt>
+        <dd className={boat.is_retired ? "font-semibold text-destructive" : undefined}>
+          {boat.is_retired ? "Yes" : "No"}
+        </dd>
       </div>
     </dl>
   );

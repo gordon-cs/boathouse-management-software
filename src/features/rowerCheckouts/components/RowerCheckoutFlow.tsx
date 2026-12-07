@@ -262,7 +262,7 @@ export default function RowerCheckoutFlow({
             id: boat.boat_id,
             name: boat.name,
             isAvailable: true,
-            isRetired: false,
+            isRetired: boat.is_retired,
             specs: <BoatSpecs boat={boat} />,
           }))
       : (ergs.data ?? []).map((erg) => ({
