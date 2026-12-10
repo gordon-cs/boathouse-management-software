@@ -20,7 +20,7 @@ function CreateBoatDialog() {
   const [make, setMake] = useState("");
   const [year, setYear] = useState("");
   const [seats, setSeats] = useState("1");
-  const [inboard, setInboard] = useState("");
+  const [spread, setSpread] = useState("");
   const [minWeight, setMinWeight] = useState("");
   const [maxWeight, setMaxWeight] = useState("");
   const [pitch, setPitch] = useState("");
@@ -45,7 +45,7 @@ function CreateBoatDialog() {
         make: make.trim() || null,
         year: parseOptionalNumber(year),
         seats: Number(seats),
-        inboard: parseOptionalNumber(inboard),
+        spread: parseOptionalNumber(spread),
         min_weight: parseOptionalNumber(minWeight),
         max_weight: parseOptionalNumber(maxWeight),
         pitch: parseOptionalNumber(pitch),
@@ -59,7 +59,7 @@ function CreateBoatDialog() {
           setMake("");
           setYear("");
           setSeats("1");
-          setInboard("");
+          setSpread("");
           setMinWeight("");
           setMaxWeight("");
           setPitch("");
@@ -121,8 +121,8 @@ function CreateBoatDialog() {
                 <input className={inputClass} min="1" onChange={(e) => setSeats(e.target.value)} required step="1" type="number" value={seats} />
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Inboard (in)</span>
-                <input className={inputClass} min="0" onChange={(e) => setInboard(e.target.value)} step="any" type="number" value={inboard} />
+                <span>Spread (cm)</span>
+                <input className={inputClass} min="0" onChange={(e) => setSpread(e.target.value)} step="any" type="number" value={spread} />
               </label>
               <label className="space-y-2 text-sm font-medium">
                 <span>Minimum weight (lbs)</span>
@@ -133,7 +133,7 @@ function CreateBoatDialog() {
                 <input className={inputClass} min="0" onChange={(e) => setMaxWeight(e.target.value)} step="any" type="number" value={maxWeight} />
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Pitch</span>
+                <span>Pitch (°)</span>
                 <input className={inputClass} onChange={(e) => setPitch(e.target.value)} step="any" type="number" value={pitch} />
               </label>
             </div>

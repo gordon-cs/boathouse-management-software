@@ -141,19 +141,19 @@ function EditBoatDialog({ boat }: { boat: Boat }) {
                 />
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Inboard (in)</span>
+                <span>Spread (cm)</span>
                 <input
                   className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   min="0"
                   onChange={(event) =>
                     setBoatDraft({
                       ...boatDraft,
-                      inboard: parseOptionalNumber(event.target.value),
+                      spread: parseOptionalNumber(event.target.value),
                     })
                   }
                   step="any"
                   type="number"
-                  value={boatDraft.inboard ?? ""}
+                  value={boatDraft.spread ?? ""}
                 />
               </label>
               <label className="space-y-2 text-sm font-medium">
@@ -189,7 +189,7 @@ function EditBoatDialog({ boat }: { boat: Boat }) {
                 />
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Pitch</span>
+                <span>Pitch (°)</span>
                 <input
                   className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   onChange={(event) =>
