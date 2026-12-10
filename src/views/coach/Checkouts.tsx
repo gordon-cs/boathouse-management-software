@@ -131,7 +131,7 @@ function Checkouts() {
   const columns: DataTableColumn<Checkout>[] = [
     {
       id: "checkout",
-      header: "Checkout",
+      header: "#",
       getValue: (checkout) => checkout.check_out_id,
       getSearchValue: (checkout) => `Checkout #${checkout.check_out_id}`,
       render: (checkout) => (
@@ -144,7 +144,7 @@ function Checkouts() {
           className="font-medium text-primary underline underline-offset-4 hover:decoration-2"
           to={`/checkouts/${checkout.check_out_id}`}
         >
-          Checkout #{checkout.check_out_id}
+          {checkout.check_out_id}
         </Link>
       ),
     },
@@ -176,14 +176,14 @@ function Checkouts() {
   const linkedRepairColumns: DataTableColumn<Repair>[] = [
     {
       id: "repair",
-      header: "Repair",
+      header: "#",
       getValue: (repair) => repair.repair_id,
       render: (repair) => (
         <Link
           className="text-primary underline underline-offset-4 hover:decoration-2"
           to={`/repairs/${repair.repair_id}`}
         >
-          Repair #{repair.repair_id}
+          {repair.repair_id}
         </Link>
       ),
     },
@@ -262,6 +262,7 @@ function Checkouts() {
           getRowId={(checkout) => checkout.check_out_id}
           rows={equipmentCheckoutList}
           selectedRowId={selectedCheckout?.check_out_id}
+          scrollable
           defaultSort={[{ columnId: "checkout", direction: "descending" }]}
           searchLabel="Search checkouts"
         />
@@ -353,6 +354,7 @@ function Checkouts() {
                 emptyMessage="No repairs are linked to this checkout."
                 getRowId={(repair) => repair.repair_id}
                 rows={linkedRepairs}
+                scrollable
                 defaultSort={[
                   { columnId: "status", direction: "descending" },
                   { columnId: "date", direction: "descending" },

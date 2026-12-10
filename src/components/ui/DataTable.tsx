@@ -36,6 +36,7 @@ type DataTableProps<T> = {
   defaultSort?: SortRule[];
   emptyMessage: string; // message to display when there are no rows to show
   searchLabel: string; // label for the search input, used for accessibility
+  scrollable?: boolean;
 };
 
 function getSearchText(value: SortValue) {
@@ -94,6 +95,7 @@ function DataTable<T>({
   defaultSort,
   emptyMessage,
   searchLabel,
+  scrollable = false,
 }: DataTableProps<T>) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortRule[]>(defaultSort ?? []);
@@ -176,8 +178,14 @@ function DataTable<T>({
         />
       </label>
 
-      <Table>
-        <TableHeader>
+      <Table containerClassName={scrollable ? "max-h-[60svh] overflow-auto" : undefined}>
+        <TableHeader
+          className={
+            scrollable
+              ? "[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-card"
+              : undefined
+          }
+        >
           <TableRow>
             {columns.map((column) => {
               const sortRule = sort.find((rule) => rule.columnId === column.id);

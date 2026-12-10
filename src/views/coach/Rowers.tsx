@@ -169,6 +169,7 @@ function Rowers() {
           getRowId={(rower) => rower.user_id}
           rows={rowerList}
           selectedRowId={selectedRower?.user_id}
+          scrollable
           defaultSort={[{ columnId: "name", direction: "ascending" }]}
           searchLabel="Search rowers"
         />
@@ -235,6 +236,7 @@ function Rowers() {
                 emptyMessage="No checkouts for this rower."
                 getRowId={(checkout) => checkout.check_out_id}
                 rows={rowerCheckouts}
+                scrollable
                 defaultSort={[{ columnId: "time-out", direction: "descending" }]}
                 searchLabel="Search rower checkouts"
               />

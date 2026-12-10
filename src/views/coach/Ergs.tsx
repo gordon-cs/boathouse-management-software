@@ -225,6 +225,7 @@ function Ergs() {
           rows={ergList}
           searchLabel="Search ergs"
           selectedRowId={selectedErg?.erg_id}
+          scrollable
         />
       }
     >
@@ -332,6 +333,7 @@ function Ergs() {
                 emptyMessage="No checkouts for this erg."
                 getRowId={(checkout) => checkout.check_out_id}
                 rows={selectedCheckouts}
+                scrollable
                 searchLabel="Search erg checkouts"
               />
             </CardContent>
@@ -349,6 +351,7 @@ function Ergs() {
                 emptyMessage="No repairs for this erg."
                 getRowId={(repair) => repair.repair_id}
                 rows={selectedRepairs}
+                scrollable
                 searchLabel="Search erg repairs"
               />
             </CardContent>
