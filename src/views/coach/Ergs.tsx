@@ -215,6 +215,7 @@ function Ergs() {
       description="Browse erg inventory, checkout history, and repair records."
       listTitle="Erg inventory"
       listDescription="Select an erg to view its information."
+      listCardClassName="self-start"
       listAction={<CreateErgDialog />}
       list={
         <DataTable

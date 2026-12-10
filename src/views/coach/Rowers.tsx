@@ -162,6 +162,7 @@ function Rowers() {
       description="Select a rower to view their information and checkouts."
       listTitle="Rowers"
       listDescription="Select a rower to view their information."
+      listCardClassName="self-start"
       list={
         <DataTable
           columns={rowerColumns}

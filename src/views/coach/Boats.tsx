@@ -185,6 +185,7 @@ function Boats() {
       description="Select a boat to view its information, checkouts, and repairs."
       listTitle="Boats"
       listDescription="Select a boat to view its information."
+      listCardClassName="self-start"
       listAction={<CreateBoatDialog />}
       list={
         <DataTable
