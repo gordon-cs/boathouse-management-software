@@ -218,6 +218,7 @@ function Repairs() {
       }
       listTitle="Repairs"
       listDescription="Select a repair to view its information."
+      listCardClassName="self-start"
       listAction={
         <CreateRepairDialog
           boats={boats.data ?? []}

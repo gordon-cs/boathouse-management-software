@@ -247,6 +247,7 @@ function Checkouts() {
       }
       listTitle="Checkouts"
       listDescription="Select a checkout to view its information."
+      listCardClassName="self-start"
       listAction={
         <CreateCheckoutDialog
           boats={boats.data ?? []}
