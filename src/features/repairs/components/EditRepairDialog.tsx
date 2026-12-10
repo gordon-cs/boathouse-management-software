@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { Boat } from "@features/boats/api/boats.api";
 import type { Checkout } from "@features/checkouts/api/checkouts.api";
+import type { Erg } from "@features/ergs/api/ergs.api";
 import { getUserDisplayName, type User } from "@features/users/api/users.api";
 import type { Repair } from "../api/repairs.api";
 import { useUpdateRepair } from "../hooks/useRepairs";
@@ -31,12 +32,16 @@ function toDateInputValue(value: string): string {
 
 function EditRepairDialog({
   repair,
+  equipmentType,
   boats,
+  ergs,
   checkouts,
   users,
 }: {
   repair: Repair;
+  equipmentType: "boat" | "erg";
   boats: Boat[];
+  ergs: Erg[];
   checkouts: Checkout[];
   users: User[];
 }) {
@@ -54,6 +59,16 @@ function EditRepairDialog({
   const [notes, setNotes] = useState(repair.notes ?? "");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const updateRepair = useUpdateRepair();
+  const equipmentOptions =
+    equipmentType === "boat"
+      ? boats.map((boat) => ({
+          id: boat.boat_id,
+          name: boat.name || `Boat #${boat.boat_id}`,
+        }))
+      : ergs.map((erg) => ({
+          id: erg.erg_id,
+          name: `${erg.number} — ${erg.name?.trim() || "Unnamed erg"}`,
+        }));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -107,10 +122,11 @@ function EditRepairDialog({
   const validCheckouts = checkouts.filter(
     (checkout) => checkout.object_id === Number(objectId),
   );
+  const equipmentName = equipmentType === "boat" ? "Boat" : "Erg";
 
   return (
     <>
-      <Button onClick={openDialog} size="sm" variant="outline">
+      <Button onClick={openDialog} size="sm" variant="secondary">
         <Pencil aria-hidden="true" />
         Edit repair
       </Button>
@@ -174,7 +190,7 @@ function EditRepairDialog({
                 </select>
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Boat</span>
+                <span>{equipmentName}</span>
                 <select
                   className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   onChange={(event) => {
@@ -192,9 +208,9 @@ function EditRepairDialog({
                   required
                   value={objectId}
                 >
-                  {boats.map((boat) => (
-                    <option key={boat.boat_id} value={boat.boat_id}>
-                      {boat.name || `Boat #${boat.boat_id}`}
+                  {equipmentOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
                     </option>
                   ))}
                 </select>

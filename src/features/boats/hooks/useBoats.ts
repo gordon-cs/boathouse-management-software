@@ -32,6 +32,7 @@ export function useCreateBoat() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["boats"] }),
         queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-boat-checkouts"] }),
       ]),
   });
 }
@@ -45,6 +46,7 @@ export function useUpdateBoat() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["boats"] }),
         queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-boat-checkouts"] }),
       ]),
   });
 }
@@ -58,6 +60,7 @@ export function useRetireBoat() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["boats"] }),
         queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-boat-checkouts"] }),
       ]),
   });
 }

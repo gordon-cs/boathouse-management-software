@@ -4,6 +4,7 @@ import { Pencil, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { Boat } from "@features/boats/api/boats.api";
+import type { Erg } from "@features/ergs/api/ergs.api";
 import { getUserDisplayName, type User } from "@features/users/api/users.api";
 import type { AdditionalRower, Checkout } from "../api/checkouts.api";
 import {
@@ -18,14 +19,18 @@ import {
 
 type EditCheckoutDialogProps = {
   checkout: Checkout;
+  equipmentType: "boat" | "erg";
   boats: Boat[];
+  ergs: Erg[];
   users: User[];
   additionalRowers: AdditionalRower[];
 };
 
 function EditCheckoutDialog({
   checkout,
+  equipmentType,
   boats,
+  ergs,
   users,
   additionalRowers,
 }: EditCheckoutDialogProps) {
@@ -44,6 +49,16 @@ function EditCheckoutDialog({
   const updateCheckout = useUpdateCheckout();
   const createAdditionalRower = useCreateAdditionalRower();
   const deleteAdditionalRower = useDeleteAdditionalRower();
+  const equipmentOptions =
+    equipmentType === "boat"
+      ? boats.map((boat) => ({
+          id: boat.boat_id,
+          name: boat.name || `Boat #${boat.boat_id}`,
+        }))
+      : ergs.map((erg) => ({
+          id: erg.erg_id,
+          name: `${erg.number} — ${erg.name?.trim() || "Unnamed erg"}`,
+        }));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -163,10 +178,11 @@ function EditCheckoutDialog({
       .toLowerCase()
       .includes(normalizedRowerSearch),
   );
+  const equipmentName = equipmentType === "boat" ? "Boat" : "Erg";
 
   return (
     <>
-      <Button onClick={openDialog} size="sm" variant="outline">
+      <Button onClick={openDialog} size="sm" variant="secondary">
         <Pencil aria-hidden="true" />
         Edit checkout
       </Button>
@@ -207,16 +223,16 @@ function EditCheckoutDialog({
                 />
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Boat</span>
+                <span>{equipmentName}</span>
                 <select
                   className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   onChange={(event) => setObjectId(event.target.value)}
                   required
                   value={objectId}
                 >
-                  {boats.map((boat) => (
-                    <option key={boat.boat_id} value={boat.boat_id}>
-                      {boat.name || `Boat #${boat.boat_id}`}
+                  {equipmentOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
                     </option>
                   ))}
                 </select>
@@ -259,7 +275,8 @@ function EditCheckoutDialog({
               </select>
             </label>
 
-            <fieldset className="space-y-3">
+            {equipmentType === "boat" && (
+              <fieldset className="space-y-3">
               <legend className="text-sm font-medium">Additional rowers</legend>
               <label
                 className="block space-y-2 text-sm font-medium"
@@ -306,7 +323,8 @@ function EditCheckoutDialog({
                   </p>
                 )}
               </div>
-            </fieldset>
+              </fieldset>
+            )}
 
             <div className="space-y-2">
               <label className="text-sm font-medium" htmlFor="edit-checkout-notes">

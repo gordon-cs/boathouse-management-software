@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  getActiveAdditionalRowerCheckout,
+  getActiveRowerCheckout,
   createAdditionalRower,
   createCheckout,
   deleteAdditionalRower,
@@ -11,10 +11,10 @@ import {
   updateCheckout,
 } from "../api/checkouts.api";
 
-export function useActiveAdditionalRowerCheckout(userId: string | undefined) {
+export function useActiveRowerCheckout(userId: string | undefined) {
   return useQuery({
-    queryKey: ["active-additional-rower-checkout", userId],
-    queryFn: () => getActiveAdditionalRowerCheckout(userId!),
+    queryKey: ["active-rower-checkout", userId],
+    queryFn: () => getActiveRowerCheckout(userId!),
     enabled: Boolean(userId),
   });
 }
@@ -42,6 +42,7 @@ export function useCreateCheckout() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["check_out"] }),
         queryClient.invalidateQueries({ queryKey: ["additional_rower"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-rower-checkout"] }),
         queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
       ]),
   });
@@ -56,6 +57,7 @@ export function useUpdateCheckout() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["check_out"] }),
         queryClient.invalidateQueries({ queryKey: ["additional_rower"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-rower-checkout"] }),
         queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
       ]),
   });
@@ -69,6 +71,7 @@ export function useReturnCheckoutToRacks() {
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["check_out"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-rower-checkout"] }),
         queryClient.invalidateQueries({
           queryKey: ["active-boat-checkouts"],
         }),
@@ -86,7 +89,7 @@ export function useCreateAdditionalRower() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["additional_rower"] }),
         queryClient.invalidateQueries({
-          queryKey: ["active-additional-rower-checkout"],
+          queryKey: ["active-rower-checkout"],
         }),
         queryClient.invalidateQueries({ queryKey: ["active-boat-checkouts"] }),
       ]),
@@ -102,7 +105,7 @@ export function useUpdateAdditionalRower() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["additional_rower"] }),
         queryClient.invalidateQueries({
-          queryKey: ["active-additional-rower-checkout"],
+          queryKey: ["active-rower-checkout"],
         }),
       ]),
   });

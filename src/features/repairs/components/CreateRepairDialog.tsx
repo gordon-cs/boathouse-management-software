@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/context/useAuth";
 import type { Boat } from "@features/boats/api/boats.api";
 import type { Checkout } from "@features/checkouts/api/checkouts.api";
+import type { Erg } from "@features/ergs/api/ergs.api";
 import { useCreateRepair } from "../hooks/useRepairs";
 import type { Repair } from "../api/repairs.api";
 
@@ -15,10 +16,14 @@ function todayLocal(): string {
 }
 
 function CreateRepairDialog({
+  equipmentType,
   boats,
+  ergs,
   checkouts,
 }: {
+  equipmentType: "boat" | "erg";
   boats: Boat[];
+  ergs: Erg[];
   checkouts: Checkout[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -33,6 +38,16 @@ function CreateRepairDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const createRepair = useCreateRepair();
   const { session } = useAuth();
+  const equipmentOptions =
+    equipmentType === "boat"
+      ? boats.map((boat) => ({
+          id: boat.boat_id,
+          name: boat.name || `Boat #${boat.boat_id}`,
+        }))
+      : ergs.map((erg) => ({
+          id: erg.erg_id,
+          name: `${erg.number} — ${erg.name?.trim() || "Unnamed erg"}`,
+        }));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -43,7 +58,7 @@ function CreateRepairDialog({
 
   function openDialog() {
     createRepair.reset();
-    setObjectId(boats[0] ? String(boats[0].boat_id) : "");
+    setObjectId(equipmentOptions[0] ? String(equipmentOptions[0].id) : "");
     setCheckOutId("");
     setRepairType("");
     setDate(todayLocal());
@@ -81,17 +96,19 @@ function CreateRepairDialog({
   const validCheckouts = checkouts.filter(
     (checkout) => checkout.object_id === Number(objectId),
   );
+  const equipmentName = equipmentType === "boat" ? "Boat" : "Erg";
+  const actionName = `Create new ${equipmentType} repair`;
 
   return (
     <>
       <Button
-        disabled={!boats.length || !session?.user.id}
+        disabled={!equipmentOptions.length || !session?.user.id}
         onClick={openDialog}
         size="sm"
-        variant="outline"
+        variant="secondary"
       >
         <Plus aria-hidden="true" />
-        Add repair
+        {actionName}
       </Button>
       {isOpen && (
         <dialog
@@ -105,7 +122,9 @@ function CreateRepairDialog({
           ref={dialogRef}
         >
           <form className="space-y-5 p-6" onSubmit={handleCreate}>
-            <h2 className="text-lg font-semibold" id="create-repair-title">Add repair</h2>
+            <h2 className="text-lg font-semibold" id="create-repair-title">
+              {actionName}
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="space-y-2 text-sm font-medium">
                 <span>Type</span>
@@ -124,9 +143,13 @@ function CreateRepairDialog({
                 </select>
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Boat</span>
+                <span>{equipmentName}</span>
                 <select className={inputClass} onChange={(e) => { setObjectId(e.target.value); setCheckOutId(""); }} required value={objectId}>
-                  {boats.map((boat) => <option key={boat.boat_id} value={boat.boat_id}>{boat.name || `Boat #${boat.boat_id}`}</option>)}
+                  {equipmentOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="space-y-2 text-sm font-medium">

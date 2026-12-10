@@ -57,6 +57,7 @@ export type Database = {
         Row: {
           boat_id: number
           inboard: number | null
+          is_manually_retired: boolean
           is_retired: boolean
           make: string | null
           max_weight: number | null
@@ -70,6 +71,7 @@ export type Database = {
         Insert: {
           boat_id?: number
           inboard?: number | null
+          is_manually_retired?: boolean
           is_retired?: boolean
           make?: string | null
           max_weight?: number | null
@@ -83,6 +85,7 @@ export type Database = {
         Update: {
           boat_id?: number
           inboard?: number | null
+          is_manually_retired?: boolean
           is_retired?: boolean
           make?: string | null
           max_weight?: number | null
@@ -180,6 +183,7 @@ export type Database = {
           name: string | null
           notes: string | null
           number: number
+          type: Database["public"]["Enums"]["erg_type"] | null
           year: number
         }
         Insert: {
@@ -190,6 +194,7 @@ export type Database = {
           name?: string | null
           notes?: string | null
           number: number
+          type?: Database["public"]["Enums"]["erg_type"] | null
           year: number
         }
         Update: {
@@ -200,6 +205,7 @@ export type Database = {
           name?: string | null
           notes?: string | null
           number?: number
+          type?: Database["public"]["Enums"]["erg_type"] | null
           year?: number
         }
         Relationships: [
@@ -352,6 +358,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      erg_type: "ski_erg" | "row_erg" | "bike_erg"
       oar_type: "Sculling" | "Sweeping"
       object_type: "boat" | "oar" | "erg"
       repair_status: "to_do" | "in_progress" | "complete"
@@ -483,6 +490,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      erg_type: ["ski_erg", "row_erg", "bike_erg"],
       oar_type: ["Sculling", "Sweeping"],
       object_type: ["boat", "oar", "erg"],
       repair_status: ["to_do", "in_progress", "complete"],

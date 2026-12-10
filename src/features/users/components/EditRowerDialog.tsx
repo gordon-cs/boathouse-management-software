@@ -70,7 +70,7 @@ function EditRowerDialog({ rower }: { rower: User }) {
 
   return (
     <>
-      <Button onClick={openDialog} size="sm" variant="outline">
+      <Button onClick={openDialog} size="sm" variant="secondary">
         <Pencil aria-hidden="true" />
         Edit rower
       </Button>
