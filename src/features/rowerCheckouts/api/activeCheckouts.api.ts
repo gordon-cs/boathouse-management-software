@@ -41,9 +41,10 @@ export async function getActiveBoatCheckouts() {
     boats.map((boat) => [boat.boat_id, boat])
   );
 
-  const activeBoatCheckouts = checkouts.filter((checkout) =>
-    boatById.has(checkout.object_id)
-  );
+  const activeBoatCheckouts = checkouts.filter((checkout) => {
+    const boat = boatById.get(checkout.object_id);
+    return boat !== undefined && !boat.is_retired;
+  });
 
   // 3. Retrieve additional rowers for active checkouts
   const checkoutIds = activeBoatCheckouts.map(

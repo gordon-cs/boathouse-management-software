@@ -187,23 +187,23 @@ function Rowers() {
             <CardContent className="space-y-6">
               <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-muted-foreground">Rower ID</dt>
+                  <dt className="record-detail-label">Rower ID</dt>
                   <dd>{selectedRower.user_id}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Type</dt>
+                  <dt className="record-detail-label">Type</dt>
                   <dd>{selectedRower.user_type}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Coach</dt>
+                  <dt className="record-detail-label">Coach</dt>
                   <dd>{selectedRower.is_coach ? "Yes" : "No"}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Active</dt>
+                  <dt className="record-detail-label">Active</dt>
                   <dd>{selectedRower.is_active ? "Yes" : "No"}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">
+                  <dt className="record-detail-label">
                     Single-seat approval
                   </dt>
                   <dd>

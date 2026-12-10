@@ -8,7 +8,7 @@ export function useActiveCheckoutsRealtime() {
 
   useEffect(() => {
     const channel = supabase
-      .channel("active-checkout-updates")
+      .channel(`active-checkout-updates-${crypto.randomUUID()}`)
 
       .on(
         "postgres_changes",
@@ -20,6 +20,9 @@ export function useActiveCheckoutsRealtime() {
         () => {
           queryClient.invalidateQueries({
             queryKey: ["check_out"],
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["active-rower-checkout"],
           });
           queryClient.invalidateQueries({
             queryKey: ["active-boat-checkouts"],
@@ -52,6 +55,9 @@ export function useActiveCheckoutsRealtime() {
           table: "additional_rower",
         },
         () => {
+          queryClient.invalidateQueries({
+            queryKey: ["active-rower-checkout"],
+          });
           queryClient.invalidateQueries({
             queryKey: ["additional_rower"],
           });

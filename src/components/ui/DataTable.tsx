@@ -32,6 +32,7 @@ type DataTableProps<T> = {
   columns: DataTableColumn<T>[];
   getRowId: (row: T) => string | number;
   selectedRowId?: string | number;
+  onRowClick?: (row: T) => void;
   defaultSort?: SortRule[];
   emptyMessage: string; // message to display when there are no rows to show
   searchLabel: string; // label for the search input, used for accessibility
@@ -89,6 +90,7 @@ function DataTable<T>({
   columns,
   getRowId, // function to get the unique ID for each row
   selectedRowId, // optional ID of the currently selected row
+  onRowClick,
   defaultSort,
   emptyMessage,
   searchLabel,
@@ -234,11 +236,28 @@ function DataTable<T>({
                 <TableRow
                   data-state={isSelected ? "selected" : undefined}
                   className={
-                    isSelected
-                      ? "data-[state=selected]:bg-accent data-[state=selected]:text-accent-foreground data-[state=selected]:hover:bg-accent/80 [&>td]:font-medium [&>td:first-child]:border-l-4 [&>td:first-child]:border-l-primary"
-                      : undefined
+                    [
+                      onRowClick && "cursor-pointer",
+                      isSelected &&
+                        "data-[state=selected]:bg-accent data-[state=selected]:text-accent-foreground data-[state=selected]:hover:bg-accent/80 [&>td]:font-medium [&>td:first-child]:border-l-4 [&>td:first-child]:border-l-primary [&_a]:text-accent-foreground",
+                    ]
+                      .filter(Boolean)
+                      .join(" ") || undefined
                   }
                   key={getRowId(row)}
+                  onClick={(event) => {
+                    if (
+                      !onRowClick ||
+                      (event.target instanceof Element &&
+                        event.target.closest(
+                          "a, button, input, select, textarea, [role='button']",
+                        ))
+                    ) {
+                      return;
+                    }
+
+                    onRowClick(row);
+                  }}
                 >
                   {columns.map((column) => (
                     <TableCell key={column.id}>

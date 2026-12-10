@@ -6,6 +6,7 @@ import ProtectedRoute from "@components/ProtectedRoute";
 import CoachRoute from "@components/CoachRoute";
 import RowerRoute from "@components/RowerRoute";
 import Boats from "@/views/coach/Boats";
+import Ergs from "@/views/coach/Ergs";
 import Repairs from "@/views/coach/Repairs";
 import Checkouts from "@/views/coach/Checkouts";
 import Rowers from "@/views/coach/Rowers";
@@ -26,6 +27,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<CoachRoute />}>
               <Route path="/boats" element={<Boats />} />
+              <Route path="/ergs" element={<Ergs />} />
               <Route path="/rowers" element={<Rowers />} />
               <Route path="/repairs/:repairId?" element={<Repairs />} />
               <Route path="/checkouts/:checkoutId?" element={<Checkouts />} />

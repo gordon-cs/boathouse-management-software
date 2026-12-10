@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,7 +11,7 @@ import {
 import RowerCheckoutMenu from "@features/rowerCheckouts/components/RowerCheckoutMenu";
 import RowerCheckoutFlow from "@features/rowerCheckouts/components/RowerCheckoutFlow";
 import { useAuth } from "@/context/useAuth";
-import { useActiveAdditionalRowerCheckout } from "@features/checkouts/hooks/useCheckouts";
+import { useActiveRowerCheckout } from "@features/checkouts/hooks/useCheckouts";
 import { formatCheckoutTime } from "@features/checkouts/checkoutTime";
 
 type NewCheckoutSession = {
@@ -21,16 +21,41 @@ type NewCheckoutSession = {
 
 export default function RowerCheckoutNew() {
   const { session } = useAuth();
-  const activeMembership = useActiveAdditionalRowerCheckout(session?.user.id);
+  const activeCheckout = useActiveRowerCheckout(session?.user.id);
+  const location = useLocation();
+  const navigate = useNavigate();
   const [newCheckoutSession, setNewCheckoutSession] =
     useState<NewCheckoutSession | null>(null);
   const [startCheckIn, setStartCheckIn] = useState(false);
+  const shouldShowActiveCheckoutNotice = Boolean(
+    (location.state as { showActiveCheckoutNotice?: boolean } | null)
+      ?.showActiveCheckoutNotice,
+  );
 
   function handleEndSession() {
     setStartCheckIn(true);
   }
 
-  if (activeMembership.isPending) {
+  useEffect(() => {
+    if (
+      shouldShowActiveCheckoutNotice &&
+      !activeCheckout.isPending &&
+      activeCheckout.data
+    ) {
+      window.alert(
+        "You're already in a checkout, complete this checkout before taking a new boat out",
+      );
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [
+    activeCheckout.data,
+    activeCheckout.isPending,
+    location.pathname,
+    navigate,
+    shouldShowActiveCheckoutNotice,
+  ]);
+
+  if (activeCheckout.isPending) {
     return (
       <main className="min-h-svh bg-muted/40 px-4 pb-8 text-left sm:px-6 lg:px-8">
         <p className="mx-auto mt-8 max-w-2xl text-sm text-muted-foreground">
@@ -40,28 +65,32 @@ export default function RowerCheckoutNew() {
     );
   }
 
-  if (activeMembership.error) {
+  if (activeCheckout.error) {
     return (
       <main className="min-h-svh bg-muted/40 px-4 pb-8 text-left sm:px-6 lg:px-8">
         <p className="mx-auto mt-8 max-w-2xl text-sm text-destructive" role="alert">
-          Could not load your active boat: {activeMembership.error.message}
+          Could not load your active boat: {activeCheckout.error.message}
         </p>
       </main>
     );
   }
 
-  const joinedCheckout = activeMembership.data;
+  const activeBoatCheckout = activeCheckout.data;
   const enjoySession = newCheckoutSession
     ? {
         boatName: newCheckoutSession.boatName,
         time: newCheckoutSession.timeOut,
         timeLabel: "Checked out at",
       }
-    : joinedCheckout
+    : activeBoatCheckout
       ? {
-          boatName: joinedCheckout.boatName,
-          time: joinedCheckout.joinedAt,
-          timeLabel: "Joined at",
+          boatName: activeBoatCheckout.boatName,
+          time: activeBoatCheckout.isJoined
+            ? activeBoatCheckout.joinedAt ?? activeBoatCheckout.timeOut
+            : activeBoatCheckout.timeOut,
+          timeLabel: activeBoatCheckout.isJoined
+            ? "Joined at"
+            : "Checked out at",
         }
       : null;
 

@@ -56,7 +56,7 @@ function EditBoatDialog({ boat }: { boat: Boat }) {
           setBoatDraft({ ...boat });
         }}
         size="sm"
-        variant="outline"
+        variant="secondary"
       >
         <Pencil aria-hidden="true" />
         Edit boat
@@ -207,14 +207,17 @@ function EditBoatDialog({ boat }: { boat: Boat }) {
 
             <label className="flex items-center gap-2 text-sm">
               <input
-                checked={boatDraft.is_retired}
+                checked={boatDraft.is_manually_retired}
                 className="size-4 accent-primary"
                 onChange={(event) =>
-                  setBoatDraft({ ...boatDraft, is_retired: event.target.checked })
+                  setBoatDraft({
+                    ...boatDraft,
+                    is_manually_retired: event.target.checked,
+                  })
                 }
                 type="checkbox"
               />
-              Retired
+              Manually hide from rower checkouts
             </label>
 
             <div className="space-y-2">

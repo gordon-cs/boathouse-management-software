@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
 import RecordBrowserLayout from "@/components/ui/RecordBrowserLayout";
@@ -10,7 +11,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import type { Boat } from "@features/boats/api/boats.api";
 import { useBoats } from "@features/boats/hooks/useBoats";
+import type { Erg } from "@features/ergs/api/ergs.api";
+import { useErgs } from "@features/ergs/hooks/useErgs";
 import CreateCheckoutDialog from "@features/checkouts/components/CreateCheckoutDialog";
 import EditCheckoutDialog from "@features/checkouts/components/EditCheckoutDialog";
 import {
@@ -35,10 +39,34 @@ function formatRepairStatus(status: Repair["status"]) {
       : "Complete";
 }
 
+type EquipmentInfo = {
+  label: "Boat" | "Erg";
+  name: string;
+  path: string;
+};
+
+function getEquipmentInfo(boat: Boat): EquipmentInfo {
+  return {
+    label: "Boat",
+    name: boat.name ?? `Boat #${boat.boat_id}`,
+    path: `/boats?boatId=${boat.boat_id}`,
+  };
+}
+
+function getErgInfo(erg: Erg): EquipmentInfo {
+  return {
+    label: "Erg",
+    name: `${erg.number} — ${erg.name?.trim() || "Unnamed erg"}`,
+    path: `/ergs?ergId=${erg.erg_id}`,
+  };
+}
+
 function Checkouts() {
   const { checkoutId } = useParams();
+  const [checkoutType, setCheckoutType] = useState<"boat" | "erg">("boat");
   const checkouts = useCheckouts();
   const boats = useBoats();
+  const ergs = useErgs();
   const users = useUsers();
   const additionalRowers = useAdditionalRowers();
   const repairs = useRepairs();
@@ -46,6 +74,7 @@ function Checkouts() {
   const isPending =
     checkouts.isPending ||
     boats.isPending ||
+    ergs.isPending ||
     users.isPending ||
     additionalRowers.isPending ||
     repairs.isPending;
@@ -57,6 +86,7 @@ function Checkouts() {
   const error =
     checkouts.error ??
     boats.error ??
+    ergs.error ??
     users.error ??
     additionalRowers.error ??
     repairs.error;
@@ -70,20 +100,25 @@ function Checkouts() {
   }
 
   const checkoutList = checkouts.data ?? [];
-  const boatIds = new Set((boats.data ?? []).map((boat) => boat.boat_id));
-  const boatCheckoutList = checkoutList.filter((checkout) =>
-    boatIds.has(checkout.object_id)
+  const equipmentById = new Map<number, EquipmentInfo>();
+  for (const boat of boats.data ?? []) {
+    equipmentById.set(boat.boat_id, getEquipmentInfo(boat));
+  }
+  for (const erg of ergs.data ?? []) {
+    equipmentById.set(erg.erg_id, getErgInfo(erg));
+  }
+  const equipmentCheckoutList = checkoutList.filter(
+    (checkout) =>
+      equipmentById.get(checkout.object_id)?.label ===
+      (checkoutType === "boat" ? "Boat" : "Erg"),
   );
   const selectedCheckout =
-    boatCheckoutList.find(
+    equipmentCheckoutList.find(
       (checkout) => checkout.check_out_id === Number(checkoutId)
-    ) ?? (checkoutId ? undefined : boatCheckoutList[0]);
-  const boatNames = new Map(
-    (boats.data ?? []).map((boat) => [
-      boat.boat_id,
-      boat.name ?? `Boat #${boat.boat_id}`,
-    ])
-  );
+    ) ?? (checkoutId ? undefined : equipmentCheckoutList[0]);
+  const selectedEquipment = selectedCheckout
+    ? equipmentById.get(selectedCheckout.object_id)
+    : undefined;
   const userNames = new Map(
     (users.data ?? []).map((user) => [user.user_id, getUserDisplayName(user)])
   );
@@ -114,10 +149,10 @@ function Checkouts() {
       ),
     },
     {
-      id: "boat",
-      header: "Boat",
+      id: "equipment",
+      header: "Equipment",
       getValue: (checkout) =>
-        boatNames.get(checkout.object_id) ?? `Boat #${checkout.object_id}`,
+        equipmentById.get(checkout.object_id)?.name ?? "Equipment unavailable",
     },
     {
       id: "date",
@@ -180,20 +215,52 @@ function Checkouts() {
     <RecordBrowserLayout
       title="Checkouts"
       description="Browse checkout records and their linked repairs."
+      headerAction={
+        <div aria-label="Filter checkouts by equipment type" className="flex items-center gap-3">
+          <span
+            className={checkoutType === "boat" ? "font-semibold text-foreground" : "text-muted-foreground"}
+          >
+            Boat
+          </span>
+          <button
+            aria-checked={checkoutType === "erg"}
+            aria-label="Toggle between boat and erg checkouts"
+            className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-aqua bg-muted transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            onClick={() =>
+              setCheckoutType((current) => (current === "boat" ? "erg" : "boat"))
+            }
+            role="switch"
+            type="button"
+          >
+            <span
+              className={`pointer-events-none inline-block size-4 rounded-full bg-baby-blue shadow transition-transform ${
+                checkoutType === "erg" ? "translate-x-5" : "translate-x-1"
+              }`}
+            />
+          </button>
+          <span
+            className={checkoutType === "erg" ? "font-semibold text-foreground" : "text-muted-foreground"}
+          >
+            Erg
+          </span>
+        </div>
+      }
       listTitle="Checkouts"
       listDescription="Select a checkout to view its information."
       listAction={
         <CreateCheckoutDialog
           boats={boats.data ?? []}
+          equipmentType={checkoutType}
+          ergs={ergs.data ?? []}
           users={users.data ?? []}
         />
       }
       list={
         <DataTable
           columns={columns}
-          emptyMessage="No checkouts found."
+          emptyMessage={`No ${checkoutType} checkouts found.`}
           getRowId={(checkout) => checkout.check_out_id}
-          rows={boatCheckoutList}
+          rows={equipmentCheckoutList}
           selectedRowId={selectedCheckout?.check_out_id}
           defaultSort={[{ columnId: "checkout", direction: "descending" }]}
           searchLabel="Search checkouts"
@@ -207,43 +274,50 @@ function Checkouts() {
               <CardTitle>
                 Checkout #{selectedCheckout.check_out_id}
               </CardTitle>
-              <CardAction>
-                <EditCheckoutDialog
-                  additionalRowers={additionalRowers.data ?? []}
-                  boats={boats.data ?? []}
-                  checkout={selectedCheckout}
-                  users={users.data ?? []}
-                />
-              </CardAction>
+              {selectedEquipment && (
+                <CardAction>
+                  <EditCheckoutDialog
+                    additionalRowers={additionalRowers.data ?? []}
+                    boats={boats.data ?? []}
+                    checkout={selectedCheckout}
+                    equipmentType={checkoutType}
+                    ergs={ergs.data ?? []}
+                    users={users.data ?? []}
+                  />
+                </CardAction>
+              )}
             </CardHeader>
             <CardContent className="space-y-6">
               <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-muted-foreground">Boat</dt>
+                  <dt className="record-detail-label">Equipment</dt>
                   <dd>
-                    <Link
-                      className="text-primary underline underline-offset-4 hover:decoration-2"
-                      to={`/boats?boatId=${selectedCheckout.object_id}`}
-                    >
-                      {boatNames.get(selectedCheckout.object_id) ??
-                        `Boat #${selectedCheckout.object_id}`}
-                    </Link>
+                    {selectedEquipment ? (
+                      <Link
+                        className="text-primary underline underline-offset-4 hover:decoration-2"
+                        to={selectedEquipment.path}
+                      >
+                        {selectedEquipment.label} {selectedEquipment.name}
+                      </Link>
+                    ) : (
+                      "Equipment unavailable"
+                    )}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Date</dt>
+                  <dt className="record-detail-label">Date</dt>
                   <dd>{formatCheckoutDate(selectedCheckout.time_out)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Time out</dt>
+                  <dt className="record-detail-label">Time out</dt>
                   <dd>{formatCheckoutTime(selectedCheckout.time_out)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Time in</dt>
+                  <dt className="record-detail-label">Time in</dt>
                   <dd>{formatCheckoutTime(selectedCheckout.time_in)}</dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-muted-foreground">Rowers</dt>
+                  <dt className="record-detail-label">Rowers</dt>
                   <dd>
                     {selectedRowerIds.map((userId, index) => (
                       <span key={userId}>
@@ -292,7 +366,7 @@ function Checkouts() {
         <Card>
           <CardContent className="py-6">
             <p className="text-sm text-muted-foreground">
-              {boatCheckoutList.length
+              {equipmentCheckoutList.length
                 ? checkoutId
                   ? `Checkout #${checkoutId} was not found. Select a checkout from the list.`
                   : "Select a checkout from the list to view its information."

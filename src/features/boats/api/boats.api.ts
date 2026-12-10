@@ -83,7 +83,7 @@ export async function updateBoat({
 export async function retireBoat(boatId: number): Promise<Boat> {
   const { data, error } = await supabase
     .from("boat")
-    .update({ is_retired: true })
+    .update({ is_manually_retired: true })
     .eq("boat_id", boatId)
     .select()
     .single();
