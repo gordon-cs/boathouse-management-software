@@ -17,7 +17,7 @@ function BoatStats({ boat }: { boat: Boat }) {
       </div>
       <div>
         <dt className="record-detail-label">Spread</dt>
-        <dd>{boat.inboard === null ? "Not recorded" : `${boat.inboard} cm`}</dd>
+        <dd>{boat.spread === null ? "Not recorded" : `${boat.spread} cm`}</dd>
       </div>
       <div>
         <dt className="record-detail-label">Weight class</dt>

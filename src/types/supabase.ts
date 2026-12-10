@@ -56,7 +56,6 @@ export type Database = {
       boat: {
         Row: {
           boat_id: number
-          inboard: number | null
           is_manually_retired: boolean
           is_retired: boolean
           make: string | null
@@ -66,11 +65,11 @@ export type Database = {
           notes: string
           pitch: number | null
           seats: number
+          spread: number | null
           year: number | null
         }
         Insert: {
           boat_id?: number
-          inboard?: number | null
           is_manually_retired?: boolean
           is_retired?: boolean
           make?: string | null
@@ -80,11 +79,11 @@ export type Database = {
           notes?: string
           pitch?: number | null
           seats: number
+          spread?: number | null
           year?: number | null
         }
         Update: {
           boat_id?: number
-          inboard?: number | null
           is_manually_retired?: boolean
           is_retired?: boolean
           make?: string | null
@@ -94,6 +93,7 @@ export type Database = {
           notes?: string
           pitch?: number | null
           seats?: number
+          spread?: number | null
           year?: number | null
         }
         Relationships: [
@@ -332,7 +332,6 @@ export type Database = {
       available_boats: {
         Row: {
           boat_id: number | null
-          inboard: number | null
           is_retired: boolean | null
           make: string | null
           max_weight: number | null
@@ -341,6 +340,7 @@ export type Database = {
           notes: string | null
           pitch: number | null
           seats: number | null
+          spread: number | null
           year: number | null
         }
         Relationships: [

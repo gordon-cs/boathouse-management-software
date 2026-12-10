@@ -148,12 +148,12 @@ function EditBoatDialog({ boat }: { boat: Boat }) {
                   onChange={(event) =>
                     setBoatDraft({
                       ...boatDraft,
-                      inboard: parseOptionalNumber(event.target.value),
+                      spread: parseOptionalNumber(event.target.value),
                     })
                   }
                   step="any"
                   type="number"
-                  value={boatDraft.inboard ?? ""}
+                  value={boatDraft.spread ?? ""}
                 />
               </label>
               <label className="space-y-2 text-sm font-medium">
