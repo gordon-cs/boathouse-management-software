@@ -222,6 +222,8 @@ function Repairs() {
         <CreateRepairDialog
           boats={boats.data ?? []}
           checkouts={checkouts.data ?? []}
+          equipmentType={repairType}
+          ergs={ergs.data ?? []}
         />
       }
       list={
@@ -250,11 +252,13 @@ function Repairs() {
               <CardDescription>
                 {selectedRepair.repair_type ?? "Repair details"}
               </CardDescription>
-              {selectedEquipment?.label === "Boat" && (
+              {selectedEquipment && (
                 <CardAction>
                   <EditRepairDialog
                     boats={boats.data ?? []}
                     checkouts={checkouts.data ?? []}
+                    equipmentType={repairType}
+                    ergs={ergs.data ?? []}
                     repair={selectedRepair}
                     users={users.data ?? []}
                   />

@@ -58,6 +58,11 @@ function Boats() {
   }
 
   const boatList = boats.data ?? [];
+  const unrowableBoatIds = new Set(
+    (repairs.data ?? [])
+      .filter((repair) => repair.status !== "complete" && !repair.is_usable)
+      .map((repair) => repair.object_id),
+  );
   const requestedBoatId = searchParams.get("boatId");
   const selectedBoat =
     boatList.find((boat) => boat.boat_id === Number(requestedBoatId)) ??
@@ -74,7 +79,9 @@ function Boats() {
         <Link
           aria-current={selectedBoat?.boat_id === boat.boat_id ? "page" : undefined}
           className={`block rounded-md px-2 py-1 font-medium underline underline-offset-4 hover:decoration-2 ${
-            boat.is_retired ? "!text-destructive" : "text-primary"
+            boat.is_retired || unrowableBoatIds.has(boat.boat_id)
+              ? "!text-destructive"
+              : "text-primary"
           }`}
           to={`/boats?boatId=${boat.boat_id}`}
         >
@@ -110,6 +117,8 @@ function Boats() {
   const selectedRepairs =
     repairs.data?.filter((repair) => repair.object_id === selectedBoat?.boat_id) ??
     [];
+  const hasBlockingRepairs =
+    selectedBoat !== undefined && unrowableBoatIds.has(selectedBoat.boat_id);
 
   const checkoutColumns: DataTableColumn<Checkout>[] = [
     {
@@ -200,28 +209,38 @@ function Boats() {
               <CardAction>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    disabled={retireBoat.isPending || updateBoat.isPending}
+                    disabled={
+                      retireBoat.isPending ||
+                      updateBoat.isPending ||
+                      (!selectedBoat.is_manually_retired && hasBlockingRepairs)
+                    }
                     onClick={() => {
-                      if (selectedBoat.is_retired) {
+                      if (selectedBoat.is_manually_retired) {
                         updateBoat.mutate({
                           boatId: selectedBoat.boat_id,
-                          updates: { is_retired: false },
+                          updates: { is_manually_retired: false },
                         });
                       } else {
                         retireBoat.mutate(selectedBoat.boat_id);
                       }
                     }}
                     size="sm"
-                    variant={selectedBoat.is_retired ? "outline" : "destructive"}
+                    variant={
+                      selectedBoat.is_manually_retired || hasBlockingRepairs
+                        ? "outline"
+                        : "destructive"
+                    }
                   >
-                    {selectedBoat.is_retired ? (
+                    {selectedBoat.is_manually_retired || hasBlockingRepairs ? (
                       <Eye aria-hidden="true" />
                     ) : (
                       <EyeOff aria-hidden="true" />
                     )}
-                    {selectedBoat.is_retired
+                    {selectedBoat.is_manually_retired
                       ? "Show in rower checkouts"
-                      : "Hide from rower checkouts"}
+                      : hasBlockingRepairs
+                        ? "Hidden by blocking repair"
+                        : "Hide from rower checkouts"}
                   </Button>
                   <EditBoatDialog boat={selectedBoat} />
                 </div>

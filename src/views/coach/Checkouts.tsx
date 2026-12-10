@@ -250,6 +250,8 @@ function Checkouts() {
       listAction={
         <CreateCheckoutDialog
           boats={boats.data ?? []}
+          equipmentType={checkoutType}
+          ergs={ergs.data ?? []}
           users={users.data ?? []}
         />
       }
@@ -272,12 +274,14 @@ function Checkouts() {
               <CardTitle>
                 Checkout #{selectedCheckout.check_out_id}
               </CardTitle>
-              {selectedEquipment?.label === "Boat" && (
+              {selectedEquipment && (
                 <CardAction>
                   <EditCheckoutDialog
                     additionalRowers={additionalRowers.data ?? []}
                     boats={boats.data ?? []}
                     checkout={selectedCheckout}
+                    equipmentType={checkoutType}
+                    ergs={ergs.data ?? []}
                     users={users.data ?? []}
                   />
                 </CardAction>

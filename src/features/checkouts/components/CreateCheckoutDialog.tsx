@@ -4,6 +4,7 @@ import { Plus, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { Boat } from "@features/boats/api/boats.api";
+import type { Erg } from "@features/ergs/api/ergs.api";
 import { getUserDisplayName, type User } from "@features/users/api/users.api";
 import { useCreateCheckout } from "../hooks/useCheckouts";
 import { joinCheckoutTimestamp } from "../checkoutTime";
@@ -19,10 +20,14 @@ function currentTimeLocal(): string {
 }
 
 function CreateCheckoutDialog({
+  equipmentType,
   boats,
+  ergs,
   users,
 }: {
+  equipmentType: "boat" | "erg";
   boats: Boat[];
+  ergs: Erg[];
   users: User[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,6 +39,16 @@ function CreateCheckoutDialog({
   const [notes, setNotes] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const createCheckout = useCreateCheckout();
+  const equipmentOptions =
+    equipmentType === "boat"
+      ? boats.map((boat) => ({
+          id: boat.boat_id,
+          name: boat.name || `Boat #${boat.boat_id}`,
+        }))
+      : ergs.map((erg) => ({
+          id: erg.erg_id,
+          name: `${erg.number} — ${erg.name?.trim() || "Unnamed erg"}`,
+        }));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -47,7 +62,7 @@ function CreateCheckoutDialog({
     setDate(todayLocal());
     setTimeOut(currentTimeLocal());
     setTimeIn("");
-    setObjectId(boats[0] ? String(boats[0].boat_id) : "");
+    setObjectId(equipmentOptions[0] ? String(equipmentOptions[0].id) : "");
     setUserId(users[0]?.user_id ?? "");
     setNotes("");
     setIsOpen(true);
@@ -69,17 +84,19 @@ function CreateCheckoutDialog({
 
   const inputClass =
     "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  const equipmentName = equipmentType === "boat" ? "Boat" : "Erg";
+  const actionName = `Create new ${equipmentType} checkout`;
 
   return (
     <>
       <Button
-        disabled={!boats.length || !users.length}
+        disabled={!equipmentOptions.length || !users.length}
         onClick={openDialog}
         size="sm"
         variant="secondary"
       >
         <Plus aria-hidden="true" />
-        Add checkout
+        {actionName}
       </Button>
       {isOpen && (
         <dialog
@@ -93,16 +110,22 @@ function CreateCheckoutDialog({
           ref={dialogRef}
         >
           <form className="space-y-5 p-6" onSubmit={handleCreate}>
-            <h2 className="text-lg font-semibold" id="create-checkout-title">Add checkout</h2>
+            <h2 className="text-lg font-semibold" id="create-checkout-title">
+              {actionName}
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="space-y-2 text-sm font-medium">
                 <span>Date</span>
                 <input autoFocus className={inputClass} onChange={(e) => setDate(e.target.value)} required type="date" value={date} />
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Boat</span>
+                <span>{equipmentName}</span>
                 <select className={inputClass} onChange={(e) => setObjectId(e.target.value)} required value={objectId}>
-                  {boats.map((boat) => <option key={boat.boat_id} value={boat.boat_id}>{boat.name || `Boat #${boat.boat_id}`}</option>)}
+                  {equipmentOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="space-y-2 text-sm font-medium">

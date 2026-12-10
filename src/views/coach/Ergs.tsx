@@ -65,6 +65,11 @@ function Ergs() {
   }
 
   const ergList = ergs.data ?? [];
+  const unrowableErgIds = new Set(
+    (repairs.data ?? [])
+      .filter((repair) => repair.status !== "complete" && !repair.is_usable)
+      .map((repair) => repair.object_id),
+  );
   const requestedErgId = searchParams.get("ergId");
   const selectedErg =
     ergList.find((erg) => erg.erg_id === Number(requestedErgId)) ??
@@ -94,7 +99,9 @@ function Ergs() {
         <Link
           aria-current={selectedErg?.erg_id === erg.erg_id ? "page" : undefined}
           className={`block rounded-md px-2 py-1 font-medium underline underline-offset-4 hover:decoration-2 ${
-            erg.is_retired ? "!text-destructive" : "text-primary"
+            erg.is_retired || unrowableErgIds.has(erg.erg_id)
+              ? "!text-destructive"
+              : "text-primary"
           }`}
           to={`/ergs?ergId=${erg.erg_id}`}
         >

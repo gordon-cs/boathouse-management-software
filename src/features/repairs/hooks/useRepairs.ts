@@ -18,7 +18,13 @@ export function useCreateRepair() {
 
   return useMutation({
     mutationFn: createRepair,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["repair"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["repair"] }),
+        queryClient.invalidateQueries({ queryKey: ["boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-boat-checkouts"] }),
+      ]),
   });
 }
 
@@ -27,7 +33,13 @@ export function useSaveCheckoutReturnReport() {
 
   return useMutation({
     mutationFn: saveCheckoutReturnReport,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["repair"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["repair"] }),
+        queryClient.invalidateQueries({ queryKey: ["boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-boat-checkouts"] }),
+      ]),
   });
 }
 
@@ -36,7 +48,13 @@ export function useUpdateRepair() {
 
   return useMutation({
     mutationFn: updateRepair,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["repair"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["repair"] }),
+        queryClient.invalidateQueries({ queryKey: ["boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["available-boats"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-boat-checkouts"] }),
+      ]),
   });
 }
 

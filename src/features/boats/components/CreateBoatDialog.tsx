@@ -49,7 +49,7 @@ function CreateBoatDialog() {
         min_weight: parseOptionalNumber(minWeight),
         max_weight: parseOptionalNumber(maxWeight),
         pitch: parseOptionalNumber(pitch),
-        is_retired: isRetired,
+        is_manually_retired: isRetired,
         notes,
       },
       {

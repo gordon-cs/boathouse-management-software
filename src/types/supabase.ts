@@ -57,6 +57,7 @@ export type Database = {
         Row: {
           boat_id: number
           inboard: number | null
+          is_manually_retired: boolean
           is_retired: boolean
           make: string | null
           max_weight: number | null
@@ -70,6 +71,7 @@ export type Database = {
         Insert: {
           boat_id?: number
           inboard?: number | null
+          is_manually_retired?: boolean
           is_retired?: boolean
           make?: string | null
           max_weight?: number | null
@@ -83,6 +85,7 @@ export type Database = {
         Update: {
           boat_id?: number
           inboard?: number | null
+          is_manually_retired?: boolean
           is_retired?: boolean
           make?: string | null
           max_weight?: number | null

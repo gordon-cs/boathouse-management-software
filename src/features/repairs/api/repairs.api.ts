@@ -77,14 +77,25 @@ export async function updateRepair({
 }: {
   repairId: number;
   updates: TablesUpdate<"repair">;
-}): Promise<void> {
-  const { error } = await supabase
+}): Promise<Repair> {
+  const { data: updatedRepair, error } = await supabase
     .from("repair")
     .update(updates)
-    .eq("repair_id", repairId);
+    .eq("repair_id", repairId)
+    .select()
+    .single();
 
   if (error) {
     throw error;
   }
+
+  if (
+    updates.is_usable !== undefined &&
+    updatedRepair.is_usable !== updates.is_usable
+  ) {
+    throw new Error("The repair's rowable status was not saved.");
+  }
+
+  return updatedRepair;
 }
 
