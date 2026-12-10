@@ -121,7 +121,7 @@ function CreateBoatDialog() {
                 <input className={inputClass} min="1" onChange={(e) => setSeats(e.target.value)} required step="1" type="number" value={seats} />
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Inboard (in)</span>
+                <span>Spread (cm)</span>
                 <input className={inputClass} min="0" onChange={(e) => setInboard(e.target.value)} step="any" type="number" value={inboard} />
               </label>
               <label className="space-y-2 text-sm font-medium">
@@ -133,7 +133,7 @@ function CreateBoatDialog() {
                 <input className={inputClass} min="0" onChange={(e) => setMaxWeight(e.target.value)} step="any" type="number" value={maxWeight} />
               </label>
               <label className="space-y-2 text-sm font-medium">
-                <span>Pitch</span>
+                <span>Pitch (°)</span>
                 <input className={inputClass} onChange={(e) => setPitch(e.target.value)} step="any" type="number" value={pitch} />
               </label>
             </div>

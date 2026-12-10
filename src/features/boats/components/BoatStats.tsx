@@ -16,8 +16,8 @@ function BoatStats({ boat }: { boat: Boat }) {
         <dd>{boat.seats}</dd>
       </div>
       <div>
-        <dt className="text-muted-foreground">Inboard</dt>
-        <dd>{boat.inboard === null ? "Not recorded" : `${boat.inboard} in`}</dd>
+        <dt className="text-muted-foreground">Spread</dt>
+        <dd>{boat.inboard === null ? "Not recorded" : `${boat.inboard} cm`}</dd>
       </div>
       <div>
         <dt className="text-muted-foreground">Weight class</dt>
@@ -27,7 +27,7 @@ function BoatStats({ boat }: { boat: Boat }) {
       </div>
       <div>
         <dt className="text-muted-foreground">Pitch</dt>
-        <dd>{boat.pitch ?? "Not recorded"}</dd>
+        <dd>{boat.pitch === null ? "Not recorded" : `${boat.pitch}°`}</dd>
       </div>
       <div>
         <dt className="text-muted-foreground">Retired</dt>

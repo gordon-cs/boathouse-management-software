@@ -141,7 +141,9 @@ function BoatSpecs({ boat }: { boat: Boat }) {
       </div>
       <div>
         <dt className="text-muted-foreground">Pitch</dt>
-        <dd className="font-medium">{boat.pitch ?? "Not recorded"}</dd>
+        <dd className="font-medium">
+          {boat.pitch === null ? "Not recorded" : `${boat.pitch}°`}
+        </dd>
       </div>
       <div>
         <dt className="text-muted-foreground">Weight class</dt>
