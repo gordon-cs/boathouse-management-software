@@ -185,6 +185,7 @@ function Boats() {
       description="Select a boat to view its information, checkouts, and repairs."
       listTitle="Boats"
       listDescription="Select a boat to view its information."
+      listCardClassName="self-start"
       listAction={<CreateBoatDialog />}
       list={
         <DataTable
@@ -193,6 +194,7 @@ function Boats() {
           getRowId={(boat) => boat.boat_id}
           rows={boatList}
           selectedRowId={selectedBoat?.boat_id}
+          scrollable
           defaultSort={[{ columnId: "boat", direction: "ascending" }]}
           searchLabel="Search boats"
         />
@@ -276,6 +278,7 @@ function Boats() {
                 emptyMessage="No checkouts for this boat."
                 getRowId={(checkout) => checkout.check_out_id}
                 rows={selectedCheckouts}
+                scrollable
                 defaultSort={[{ columnId: "time", direction: "descending" }]}
                 searchLabel="Search boat checkouts"
               />
@@ -295,6 +298,7 @@ function Boats() {
                 emptyMessage="No repairs for this boat."
                 getRowId={(repair) => repair.repair_id}
                 rows={selectedRepairs}
+                scrollable
                 defaultSort={[
                   { columnId: "status", direction: "descending" },
                   { columnId: "date", direction: "descending" },

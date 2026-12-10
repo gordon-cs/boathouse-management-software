@@ -107,7 +107,7 @@ function Repairs() {
   const columns: DataTableColumn<Repair>[] = [
     {
       id: "repair",
-      header: "Repair",
+      header: "#",
       getValue: (repair) => repair.repair_id,
       getSearchValue: (repair) =>
         `Repair #${repair.repair_id} ${repair.repair_type ?? ""}`,
@@ -117,7 +117,7 @@ function Repairs() {
           className="block rounded-md px-2 py-1 font-medium text-primary underline underline-offset-4 hover:decoration-2"
           to={`/repairs/${repair.repair_id}`}
         >
-          Repair #{repair.repair_id}
+          {repair.repair_id}
         </Link>
       ),
     },
@@ -176,7 +176,7 @@ function Repairs() {
             className="text-primary underline underline-offset-4 hover:decoration-2"
             to={`/checkouts/${repair.check_out_id}`}
           >
-            Checkout #{repair.check_out_id}
+            {repair.check_out_id}
           </Link>
         ),
     },
@@ -218,6 +218,7 @@ function Repairs() {
       }
       listTitle="Repairs"
       listDescription="Select a repair to view its information."
+      listCardClassName="self-start"
       listAction={
         <CreateRepairDialog
           boats={boats.data ?? []}
@@ -234,6 +235,7 @@ function Repairs() {
           onRowClick={(repair) => navigate(`/repairs/${repair.repair_id}`)}
           rows={repairList}
           selectedRowId={selectedRepair?.repair_id}
+          scrollable
           defaultSort={[
             { columnId: "status", direction: "descending" },
             { columnId: "date", direction: "descending" },
