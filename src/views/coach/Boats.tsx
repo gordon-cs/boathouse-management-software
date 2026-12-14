@@ -12,6 +12,10 @@ import { useCheckouts } from "@features/checkouts/hooks/useCheckouts";
 import { useRepairs } from "@features/repairs/hooks/useRepairs";
 import type { Boat } from "@features/boats/api/boats.api";
 import type { Checkout } from "@features/checkouts/api/checkouts.api";
+import {
+  formatCheckoutDate,
+  formatCheckoutDateTime,
+} from "@features/checkouts/checkoutTime";
 import type { Repair } from "@features/repairs/api/repairs.api";
 import { Link, useSearchParams } from "react-router-dom";
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
@@ -138,11 +142,15 @@ function Boats() {
       id: "time",
       header: "Time out",
       getValue: (checkout) => checkout.time_out,
+      getSearchValue: (checkout) => formatCheckoutDateTime(checkout.time_out),
+      render: (checkout) => formatCheckoutDateTime(checkout.time_out),
     },
     {
       id: "time-in",
       header: "Time in",
       getValue: (checkout) => checkout.time_in,
+      getSearchValue: (checkout) => formatCheckoutDateTime(checkout.time_in),
+      render: (checkout) => formatCheckoutDateTime(checkout.time_in),
     },
   ];
   const repairColumns: DataTableColumn<Repair>[] = [
@@ -176,7 +184,13 @@ function Boats() {
       header: "Rowable",
       getValue: (repair) => repair.is_usable,
     },
-    { id: "date", header: "Date", getValue: (repair) => repair.date },
+    {
+      id: "date",
+      header: "Date",
+      getValue: (repair) => repair.date,
+      getSearchValue: (repair) => formatCheckoutDate(repair.date),
+      render: (repair) => formatCheckoutDate(repair.date),
+    },
   ];
 
   return (

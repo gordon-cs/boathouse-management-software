@@ -23,11 +23,30 @@ export function joinCheckoutTimestamp(date: string, time: string): string {
 }
 
 export function formatCheckoutDate(value: string): string {
-  const timestamp = new Date(value);
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const timestamp = dateOnly
+    ? new Date(
+        Number(dateOnly[1]),
+        Number(dateOnly[2]) - 1,
+        Number(dateOnly[3]),
+      )
+    : new Date(value);
 
-  return Number.isNaN(timestamp.getTime())
-    ? value
-    : timestamp.toLocaleDateString();
+  if (
+    Number.isNaN(timestamp.getTime()) ||
+    (dateOnly &&
+      (timestamp.getFullYear() !== Number(dateOnly[1]) ||
+        timestamp.getMonth() !== Number(dateOnly[2]) - 1 ||
+        timestamp.getDate() !== Number(dateOnly[3])))
+  ) {
+    return value;
+  }
+
+  return timestamp.toLocaleDateString([], {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 export function formatCheckoutTime(value: string | null): string {
@@ -40,4 +59,15 @@ export function formatCheckoutTime(value: string | null): string {
   return Number.isNaN(timestamp.getTime())
     ? value
     : timestamp.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+export function formatCheckoutDateTime(value: string | null): string {
+  if (!value) {
+    return "Not recorded";
+  }
+
+  const date = formatCheckoutDate(value);
+  const time = formatCheckoutTime(value);
+
+  return date === value ? value : `${date}, ${time}`;
 }
