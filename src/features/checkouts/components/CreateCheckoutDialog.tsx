@@ -24,11 +24,13 @@ function CreateCheckoutDialog({
   boats,
   ergs,
   users,
+  buttonLabel,
 }: {
   equipmentType: "boat" | "erg";
   boats: Boat[];
   ergs: Erg[];
   users: User[];
+  buttonLabel?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [date, setDate] = useState(todayLocal);
@@ -96,7 +98,7 @@ function CreateCheckoutDialog({
         variant="secondary"
       >
         <Plus aria-hidden="true" />
-        {actionName}
+        {buttonLabel ?? actionName}
       </Button>
       {isOpen && (
         <dialog

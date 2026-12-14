@@ -56,7 +56,9 @@ function getErgInfo(erg: Erg): EquipmentInfo {
 function Repairs() {
   const { repairId } = useParams();
   const navigate = useNavigate();
-  const [repairType, setRepairType] = useState<"boat" | "erg">("boat");
+  const [equipmentFilter, setEquipmentFilter] = useState<
+    "all" | "boat" | "erg"
+  >("all");
   const repairs = useRepairs();
   const boats = useBoats();
   const ergs = useErgs();
@@ -90,11 +92,14 @@ function Repairs() {
   for (const erg of ergs.data ?? []) {
     equipmentById.set(erg.erg_id, getErgInfo(erg));
   }
-  const repairList = (repairs.data ?? []).filter(
-    (repair) =>
-      equipmentById.get(repair.object_id)?.label ===
-      (repairType === "boat" ? "Boat" : "Erg"),
-  );
+  const repairList = (repairs.data ?? []).filter((repair) => {
+    const equipment = equipmentById.get(repair.object_id);
+    return (
+      equipment &&
+      (equipmentFilter === "all" ||
+        equipment.label === (equipmentFilter === "boat" ? "Boat" : "Erg"))
+    );
+  });
   const selectedRepair =
     repairList.find((repair) => repair.repair_id === Number(repairId)) ??
     (repairId ? undefined : repairList[0]);
@@ -187,50 +192,63 @@ function Repairs() {
       title="Repairs"
       description="Browse repair records and their linked information."
       headerAction={
-        <div aria-label="Filter repairs by equipment type" className="flex items-center gap-3">
-          <span
-            className={repairType === "boat" ? "font-semibold text-foreground" : "text-muted-foreground"}
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <span>Filter by equipment</span>
+          <select
+            aria-label="Filter repairs by equipment type"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            onChange={(event) => {
+              const filter = event.target.value;
+              if (filter === "all" || filter === "boat" || filter === "erg") {
+                setEquipmentFilter(filter);
+              }
+            }}
+            value={equipmentFilter}
           >
-            Boat
-          </span>
-          <button
-            aria-checked={repairType === "erg"}
-            aria-label="Toggle between boat and erg repairs"
-            className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-aqua bg-muted transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            onClick={() =>
-              setRepairType((current) => (current === "boat" ? "erg" : "boat"))
-            }
-            role="switch"
-            type="button"
-          >
-            <span
-              className={`pointer-events-none inline-block size-4 rounded-full bg-baby-blue shadow transition-transform ${
-                repairType === "erg" ? "translate-x-5" : "translate-x-1"
-              }`}
-            />
-          </button>
-          <span
-            className={repairType === "erg" ? "font-semibold text-foreground" : "text-muted-foreground"}
-          >
-            Erg
-          </span>
-        </div>
+            <option value="all">All equipment</option>
+            <option value="boat">Boats</option>
+            <option value="erg">Ergs</option>
+          </select>
+        </label>
       }
       listTitle="Repairs"
       listDescription="Select a repair to view its information."
       listCardClassName="self-start"
       listAction={
-        <CreateRepairDialog
-          boats={boats.data ?? []}
-          checkouts={checkouts.data ?? []}
-          equipmentType={repairType}
-          ergs={ergs.data ?? []}
-        />
+        equipmentFilter === "all" ? (
+          <div className="flex flex-col gap-2">
+            <CreateRepairDialog
+              boats={boats.data ?? []}
+              checkouts={checkouts.data ?? []}
+              equipmentType="boat"
+              ergs={ergs.data ?? []}
+              buttonLabel="Boat Repair"
+            />
+            <CreateRepairDialog
+              boats={boats.data ?? []}
+              checkouts={checkouts.data ?? []}
+              equipmentType="erg"
+              ergs={ergs.data ?? []}
+              buttonLabel="Erg Repair"
+            />
+          </div>
+        ) : (
+          <CreateRepairDialog
+            boats={boats.data ?? []}
+            checkouts={checkouts.data ?? []}
+            equipmentType={equipmentFilter}
+            ergs={ergs.data ?? []}
+          />
+        )
       }
       list={
         <DataTable
           columns={columns}
-          emptyMessage={`No ${repairType} repairs found.`}
+          emptyMessage={
+            equipmentFilter === "all"
+              ? "No repairs found."
+              : `No ${equipmentFilter} repairs found.`
+          }
           getRowId={(repair) => repair.repair_id}
           onRowClick={(repair) => navigate(`/repairs/${repair.repair_id}`)}
           rows={repairList}
@@ -259,7 +277,9 @@ function Repairs() {
                   <EditRepairDialog
                     boats={boats.data ?? []}
                     checkouts={checkouts.data ?? []}
-                    equipmentType={repairType}
+                    equipmentType={
+                      selectedEquipment?.label === "Erg" ? "erg" : "boat"
+                    }
                     ergs={ergs.data ?? []}
                     repair={selectedRepair}
                     users={users.data ?? []}

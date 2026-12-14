@@ -20,11 +20,13 @@ function CreateRepairDialog({
   boats,
   ergs,
   checkouts,
+  buttonLabel,
 }: {
   equipmentType: "boat" | "erg";
   boats: Boat[];
   ergs: Erg[];
   checkouts: Checkout[];
+  buttonLabel?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [objectId, setObjectId] = useState("");
@@ -108,7 +110,7 @@ function CreateRepairDialog({
         variant="secondary"
       >
         <Plus aria-hidden="true" />
-        {actionName}
+        {buttonLabel ?? actionName}
       </Button>
       {isOpen && (
         <dialog
