@@ -63,7 +63,9 @@ function getErgInfo(erg: Erg): EquipmentInfo {
 
 function Checkouts() {
   const { checkoutId } = useParams();
-  const [checkoutType, setCheckoutType] = useState<"boat" | "erg">("boat");
+  const [equipmentFilter, setEquipmentFilter] = useState<
+    "all" | "boat" | "erg"
+  >("all");
   const checkouts = useCheckouts();
   const boats = useBoats();
   const ergs = useErgs();
@@ -107,11 +109,14 @@ function Checkouts() {
   for (const erg of ergs.data ?? []) {
     equipmentById.set(erg.erg_id, getErgInfo(erg));
   }
-  const equipmentCheckoutList = checkoutList.filter(
-    (checkout) =>
-      equipmentById.get(checkout.object_id)?.label ===
-      (checkoutType === "boat" ? "Boat" : "Erg"),
-  );
+  const equipmentCheckoutList = checkoutList.filter((checkout) => {
+    const equipment = equipmentById.get(checkout.object_id);
+    return (
+      equipment &&
+      (equipmentFilter === "all" ||
+        equipment.label === (equipmentFilter === "boat" ? "Boat" : "Erg"))
+    );
+  });
   const selectedCheckout =
     equipmentCheckoutList.find(
       (checkout) => checkout.check_out_id === Number(checkoutId)
@@ -220,50 +225,63 @@ function Checkouts() {
       title="Checkouts"
       description="Browse checkout records and their linked repairs."
       headerAction={
-        <div aria-label="Filter checkouts by equipment type" className="flex items-center gap-3">
-          <span
-            className={checkoutType === "boat" ? "font-semibold text-foreground" : "text-muted-foreground"}
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <span>Filter by equipment</span>
+          <select
+            aria-label="Filter checkouts by equipment type"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            onChange={(event) => {
+              const filter = event.target.value;
+              if (filter === "all" || filter === "boat" || filter === "erg") {
+                setEquipmentFilter(filter);
+              }
+            }}
+            value={equipmentFilter}
           >
-            Boat
-          </span>
-          <button
-            aria-checked={checkoutType === "erg"}
-            aria-label="Toggle between boat and erg checkouts"
-            className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-aqua bg-muted transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            onClick={() =>
-              setCheckoutType((current) => (current === "boat" ? "erg" : "boat"))
-            }
-            role="switch"
-            type="button"
-          >
-            <span
-              className={`pointer-events-none inline-block size-4 rounded-full bg-baby-blue shadow transition-transform ${
-                checkoutType === "erg" ? "translate-x-5" : "translate-x-1"
-              }`}
-            />
-          </button>
-          <span
-            className={checkoutType === "erg" ? "font-semibold text-foreground" : "text-muted-foreground"}
-          >
-            Erg
-          </span>
-        </div>
+            <option value="all">All equipment</option>
+            <option value="boat">Boats</option>
+            <option value="erg">Ergs</option>
+          </select>
+        </label>
       }
       listTitle="Checkouts"
       listDescription="Select a checkout to view its information."
       listCardClassName="self-start"
       listAction={
-        <CreateCheckoutDialog
-          boats={boats.data ?? []}
-          equipmentType={checkoutType}
-          ergs={ergs.data ?? []}
-          users={users.data ?? []}
-        />
+        equipmentFilter === "all" ? (
+          <div className="flex flex-col gap-2">
+            <CreateCheckoutDialog
+              boats={boats.data ?? []}
+              equipmentType="boat"
+              ergs={ergs.data ?? []}
+              users={users.data ?? []}
+              buttonLabel="Boat Checkout"
+            />
+            <CreateCheckoutDialog
+              boats={boats.data ?? []}
+              equipmentType="erg"
+              ergs={ergs.data ?? []}
+              users={users.data ?? []}
+              buttonLabel="Erg Checkout"
+            />
+          </div>
+        ) : (
+          <CreateCheckoutDialog
+            boats={boats.data ?? []}
+            equipmentType={equipmentFilter}
+            ergs={ergs.data ?? []}
+            users={users.data ?? []}
+          />
+        )
       }
       list={
         <DataTable
           columns={columns}
-          emptyMessage={`No ${checkoutType} checkouts found.`}
+          emptyMessage={
+            equipmentFilter === "all"
+              ? "No checkouts found."
+              : `No ${equipmentFilter} checkouts found.`
+          }
           getRowId={(checkout) => checkout.check_out_id}
           rows={equipmentCheckoutList}
           selectedRowId={selectedCheckout?.check_out_id}
@@ -286,7 +304,9 @@ function Checkouts() {
                     additionalRowers={additionalRowers.data ?? []}
                     boats={boats.data ?? []}
                     checkout={selectedCheckout}
-                    equipmentType={checkoutType}
+                    equipmentType={
+                      selectedEquipment?.label === "Erg" ? "erg" : "boat"
+                    }
                     ergs={ergs.data ?? []}
                     users={users.data ?? []}
                   />
