@@ -157,7 +157,9 @@ function Checkouts() {
     {
       id: "date",
       header: "Date",
-      getValue: (checkout) => formatCheckoutDate(checkout.time_out),
+      getValue: (checkout) => checkout.time_out,
+      getSearchValue: (checkout) => formatCheckoutDate(checkout.time_out),
+      render: (checkout) => formatCheckoutDate(checkout.time_out),
     },
   ];
 
@@ -208,6 +210,8 @@ function Checkouts() {
       id: "date",
       header: "Date",
       getValue: (repair) => repair.date,
+      getSearchValue: (repair) => formatCheckoutDate(repair.date),
+      render: (repair) => formatCheckoutDate(repair.date),
     },
   ];
 

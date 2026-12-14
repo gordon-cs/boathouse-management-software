@@ -16,6 +16,10 @@ import {
 import CreateErgDialog from "@features/ergs/components/CreateErgDialog";
 import EditErgDialog from "@features/ergs/components/EditErgDialog";
 import type { Checkout } from "@features/checkouts/api/checkouts.api";
+import {
+  formatCheckoutDate,
+  formatCheckoutDateTime,
+} from "@features/checkouts/checkoutTime";
 import { useCheckouts } from "@features/checkouts/hooks/useCheckouts";
 import type { Erg } from "@features/ergs/api/ergs.api";
 import {
@@ -165,11 +169,15 @@ function Ergs() {
       id: "time-out",
       header: "Time out",
       getValue: (checkout) => checkout.time_out,
+      getSearchValue: (checkout) => formatCheckoutDateTime(checkout.time_out),
+      render: (checkout) => formatCheckoutDateTime(checkout.time_out),
     },
     {
       id: "time-in",
       header: "Time in",
       getValue: (checkout) => checkout.time_in,
+      getSearchValue: (checkout) => formatCheckoutDateTime(checkout.time_in),
+      render: (checkout) => formatCheckoutDateTime(checkout.time_in),
     },
   ];
   const repairColumns: DataTableColumn<Repair>[] = [
@@ -206,6 +214,8 @@ function Ergs() {
       id: "date",
       header: "Date",
       getValue: (repair) => repair.date,
+      getSearchValue: (repair) => formatCheckoutDate(repair.date),
+      render: (repair) => formatCheckoutDate(repair.date),
     },
   ];
 

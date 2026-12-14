@@ -20,6 +20,7 @@ import CreateRepairDialog from "@features/repairs/components/CreateRepairDialog"
 import EditRepairDialog from "@features/repairs/components/EditRepairDialog";
 import { useRepairs } from "@features/repairs/hooks/useRepairs";
 import type { Repair } from "@features/repairs/api/repairs.api";
+import { formatCheckoutDate } from "@features/checkouts/checkoutTime";
 import { useUsers } from "@features/users/hooks/useUsers";
 import { getUserDisplayName } from "@features/users/api/users.api";
 
@@ -148,6 +149,8 @@ function Repairs() {
       id: "date",
       header: "Date",
       getValue: (repair) => repair.date,
+      getSearchValue: (repair) => formatCheckoutDate(repair.date),
+      render: (repair) => formatCheckoutDate(repair.date),
     },
     {
       id: "rower",
@@ -275,7 +278,11 @@ function Repairs() {
                 </div>
                 <div>
                   <dt className="record-detail-label">Date</dt>
-                  <dd>{selectedRepair.date ?? "Not recorded"}</dd>
+                  <dd>
+                    {selectedRepair.date
+                      ? formatCheckoutDate(selectedRepair.date)
+                      : "Not recorded"}
+                  </dd>
                 </div>
                 <div>
                   <dt className="record-detail-label">Status</dt>

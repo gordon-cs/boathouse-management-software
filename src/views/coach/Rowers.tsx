@@ -14,6 +14,7 @@ import {
 import EditRowerDialog from "@features/users/components/EditRowerDialog";
 import { useBoats } from "@features/boats/hooks/useBoats";
 import type { Checkout } from "@features/checkouts/api/checkouts.api";
+import { formatCheckoutDateTime } from "@features/checkouts/checkoutTime";
 import {
   useAdditionalRowers,
   useCheckouts,
@@ -148,11 +149,15 @@ function Rowers() {
       id: "time-out",
       header: "Time out",
       getValue: (checkout) => checkout.time_out,
+      getSearchValue: (checkout) => formatCheckoutDateTime(checkout.time_out),
+      render: (checkout) => formatCheckoutDateTime(checkout.time_out),
     },
     {
       id: "time-in",
       header: "Time in",
       getValue: (checkout) => checkout.time_in,
+      getSearchValue: (checkout) => formatCheckoutDateTime(checkout.time_in),
+      render: (checkout) => formatCheckoutDateTime(checkout.time_in),
     },
   ];
 
